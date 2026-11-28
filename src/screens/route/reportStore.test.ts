@@ -36,8 +36,19 @@ describe('reportVisit and draftVisits', () => {
     expect(list).toEqual(copy)
   })
   it('drop a reason from a visit that was done and empty fields from every visit', () => {
-    const list = reportVisit([], T, D, v('A1', { reason: 'other', finishedAt: '', remarks: ' ' }))
+    const list = reportVisit([], T, D, v('A1', { reason: 'other', finishedAt: '', remarks: '' }))
     expect(draftVisits(list, T, D)).toEqual([{ caseId: 'A1', status: 'done' }])
+  })
+  it('keep remarks exactly as typed so far, so that a space or a new line can be typed', () => {
+    let list: Draft[] = []
+    for (const typed of ['G', 'Gate', 'Gate ', 'Gate locked.', 'Gate locked.' + String.fromCharCode(10), ' ']) {
+      list = reportVisit(list, T, D, v('A1', { remarks: typed }))
+      expect(draftVisits(list, T, D)[0].remarks).toBe(typed)
+    }
+  })
+  it('still hold remarks to their longest length', () => {
+    const list = reportVisit([], T, D, v('A1', { remarks: 'x'.repeat(600) }))
+    expect(draftVisits(list, T, D)[0].remarks).toHaveLength(500)
   })
 })
 

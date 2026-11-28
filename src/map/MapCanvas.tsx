@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useCallback, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { formatNumber, t, tn } from '../i18n'
 import { declutter } from './declutter'
 import type { MapData } from './layers'
@@ -21,6 +21,8 @@ const HALF_WIDE = 34
 const HALF_HIGH = 19
 /** A marker moved less than this many screen pixels is not marked as moved. */
 const MOVED = 6
+/** A press that moves less than this many screen pixels is a tap, not a drag. */
+const DRAG_FROM = 4
 /** At most this many stops are named when a place of the overview is chosen. */
 const NAMED = 12
 
@@ -83,8 +85,9 @@ export default function MapCanvas({ data, title, chosen, onChoose }: Props) {
   const setView = (change: (v: View) => View): void => setViewed((old) => ({ shown, view: change(old.shown === shown ? old.view : fullView(W, H)) }))
   const [picked, setPicked] = useState<{ shown: string; key: string } | null>(null)
   const pickedKey = picked?.shown === shown ? picked.key : null
-  const drag = useRef<{ x: number; y: number } | null>(null)
+  const drag = useRef<{ x: number; y: number; moving: boolean } | null>(null)
   const [width, measure] = useWidth()
+  const keysId = useId()
 
   const groups = useMemo(() => (layer === undefined ? [] : placeGroups(layer.stops)), [layer])
   const legs = useMemo(() => (layer === undefined ? [] : routeLegs(layer, data.base)), [layer, data.base])
@@ -125,19 +128,24 @@ export default function MapCanvas({ data, title, chosen, onChoose }: Props) {
   const zoomBy = (factor: number): void => setView((v) => zoomView(v, CANVAS, factor))
   const onPointerDown = (e: PointerEvent<SVGSVGElement>): void => {
     if (zoom <= 1) return
-    drag.current = { x: e.clientX, y: e.clientY }
-    e.currentTarget.setPointerCapture(e.pointerId)
+    drag.current = { x: e.clientX, y: e.clientY, moving: false }
   }
   const onPointerMove = (e: PointerEvent<SVGSVGElement>): void => {
     const from = drag.current
     if (from === null) return
+    if (!from.moving) {
+      // A press that hardly moves is a tap on a marker. The pointer is taken only once it is a drag: taking it at the
+      // press would send the click to the map instead of the marker.
+      if (Math.hypot(e.clientX - from.x, e.clientY - from.y) < DRAG_FROM) return
+      e.currentTarget.setPointerCapture(e.pointerId)
+    }
     const k = view.w / e.currentTarget.getBoundingClientRect().width
     const dx = -(e.clientX - from.x) * k
     const dy = -(e.clientY - from.y) * k
-    drag.current = { x: e.clientX, y: e.clientY }
+    drag.current = { x: e.clientX, y: e.clientY, moving: true }
     setView((v) => panView(v, CANVAS, dx, dy))
   }
-  const onKey = (e: KeyboardEvent<HTMLDivElement>): void => {
+  const onKey = (e: KeyboardEvent<SVGSVGElement>): void => {
     const step = view.w / 10
     if (e.target !== e.currentTarget) return
     if (e.key === '+' || e.key === '=') zoomBy(1.5)
@@ -238,12 +246,16 @@ export default function MapCanvas({ data, title, chosen, onChoose }: Props) {
         </div>
       )}
 
-      <div className="map-wrap" onKeyDown={onKey}>
+      <div className="map-wrap">
         <svg
           ref={measure}
           className={zoom > 1 ? 'map-svg zoomed' : 'map-svg'}
           viewBox={`${view.x.toFixed(1)} ${view.y.toFixed(1)} ${view.w.toFixed(1)} ${view.h.toFixed(1)}`}
           role="group"
+          tabIndex={0}
+          aria-describedby={keysId}
+          onKeyDown={onKey}
+          onPointerLeave={() => { if (drag.current?.moving === false) drag.current = null }}
           aria-label={t('map.aria', { title: layer === undefined ? title : `${layer.name}, ${title}` })}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -288,6 +300,8 @@ export default function MapCanvas({ data, title, chosen, onChoose }: Props) {
             <text x={view.x + view.w * 0.04 + bar.px / 2} y={view.y + view.h * 0.95 - px(6)} fontSize={px(12)}>{scaleLabel(bar.km)}</text>
           </g>
         </svg>
+
+        <p id={keysId} className="visually-hidden">{t('map.keys')}</p>
 
         <div className="map-tools no-print" role="group" aria-label={t('map.zoom.group')}>
           <button type="button" className="btn" aria-label={t('map.zoomIn')} disabled={zoom >= MAX_ZOOM} onClick={() => zoomBy(1.5)}>+</button>

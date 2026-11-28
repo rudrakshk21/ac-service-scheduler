@@ -54,6 +54,7 @@
 }
 /* Zoomed in, a drag moves the map; at the whole map a drag still scrolls the page. */
 .map-svg.zoomed { touch-action: none; cursor: grab; }
+.map-svg:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
 .map-line { fill: none; stroke: var(--c); stroke-linejoin: round; stroke-linecap: round; }
 .map-leg { fill: none; stroke: var(--c); stroke-linecap: round; opacity: 0.6; }

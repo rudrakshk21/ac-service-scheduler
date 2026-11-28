@@ -57,6 +57,7 @@
   "map.zoomIn": "Zoom in",
   "map.zoomOut": "Zoom out",
   "map.whole": "Whole map",
+  "map.keys": "With the map selected: plus and minus zoom, the arrow keys move, 0 shows the whole map.",
   "map.show": "Route shown on the map",
   "map.show.option": "{name} ({stops})",
   "map.all": "All technicians (places only)",

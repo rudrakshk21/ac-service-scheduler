@@ -67,6 +67,16 @@ export function cleanVisit(v: Visit): Visit {
 }
 
 /**
+ * A visit as the phone keeps it while it is being entered: like `cleanVisit`, but the remarks stay exactly as typed (only
+ * held to their longest length). Trimming here would take a space away the moment it is typed.
+ */
+export function draftVisit(v: Visit): Visit {
+  const out = cleanVisit(v)
+  if (v.remarks !== undefined && v.remarks !== '') out.remarks = Array.from(v.remarks).slice(0, MAX_REMARKS).join('')
+  return out
+}
+
+/**
  * The report for a route, from what the technician entered: only visits that are stops of the route, in the order of
  * the stops. `createdAt` is an ISO time.
  */

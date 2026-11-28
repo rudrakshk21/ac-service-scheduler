@@ -94,11 +94,17 @@ export function daySummary(reports: StoredReport[], date: string, planned: { cas
 }
 
 /**
- * Marks as done every active case that a report says was done, so that the next plan does not visit it again. A case that
- * is done or closed already, or that is not in the workspace, is left alone. Partly done and not done stay in the plan.
+ * Marks as done every active case whose latest report (by day, then by when it was made) says it was done, so that the
+ * next plan does not visit it again. A case that is done or closed already, or that is not in the workspace, is left alone.
+ * A case last reported partly done or not done stays in the plan.
  */
 export function markReportedDone(w: Workspace): { workspace: Workspace; marked: number } {
-  const doneIds = new Set(w.reports.filter((r) => r.status === 'done').map((r) => r.caseId))
+  const latest = new Map<string, StoredReport>()
+  for (const r of w.reports) {
+    const old = latest.get(r.caseId)
+    if (old === undefined || r.date > old.date || (r.date === old.date && Date.parse(r.reportedAt) > Date.parse(old.reportedAt))) latest.set(r.caseId, r)
+  }
+  const doneIds = new Set([...latest.values()].filter((r) => r.status === 'done').map((r) => r.caseId))
   let marked = 0
   const cases = w.cases.map((c): StoredCase => {
     if (c.state !== 'active' || !doneIds.has(c.caseId)) return c
