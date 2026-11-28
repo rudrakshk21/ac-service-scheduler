@@ -24,6 +24,14 @@ const MOVED = 6
 /** At most this many stops are named when a place of the overview is chosen. */
 const NAMED = 12
 
+interface Props {
+  data: MapData
+  title: string
+  /** The route to show (a layer's key, or the overview), when the screen around the map holds the choice. */
+  chosen?: string | null
+  onChoose?: (key: string) => void
+}
+
 /** Where a marker is drawn, and where its place really is, in frame units. */
 interface Placed {
   x: number
@@ -58,8 +66,11 @@ function useWidth(): [number, (el: Element | null) => (() => void) | undefined] 
  * can be followed. Where a day has several routes, a list chooses between them; "all technicians" shows every place once with
  * its number of stops, and no lines. Sizes are in screen pixels, so a marker is as easy to tap on a phone as on a large screen.
  */
-export default function MapCanvas({ data, title }: { data: MapData; title: string }) {
-  const [choice, setChoice] = useState<string | null>(null)
+export default function MapCanvas({ data, title, chosen, onChoose }: Props) {
+  // The choice can be held by the screen around the map (so that other things can set it), or by the map itself.
+  const [own, setOwn] = useState<string | null>(null)
+  const choice = chosen !== undefined ? chosen : own
+  const setChoice = onChoose ?? setOwn
   const many = data.layers.length > 1
   // The first route is shown until one is chosen; a choice that is no longer there (another day) falls back to it.
   const focus = choice === ALL && many ? ALL : (data.layers.find((l) => l.key === choice) ?? data.layers[0])?.key

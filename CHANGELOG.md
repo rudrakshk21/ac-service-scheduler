@@ -3,6 +3,23 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow
 [Semantic Versioning](https://semver.org). Each pull request that changes what a user sees adds a line here.
 
+## [1.4.0] - 2026-11-28
+
+### Added
+
+- **Find a technician** (Plan screen, with more than eight technicians). Typing part of a name shows only the matching
+  lanes on the board and the matching routes under *Share and export*, and says how many are shown. When one name is left
+  that has visits on the day, the map shows that route. Every word typed must be in the name, in any order and whatever
+  the capitals; it works for names in any script.
+- **Show on the map**, in a technician's opened stops: selects that route on the map, brings the map into view and puts
+  the keyboard on its list of routes.
+- The box answers at once even on a large day: it was measured at 300 technicians, where a first version blocked typing
+  for up to 0.3 s a key and now blocks for at most 15 ms; the lists follow within about 0.4 s (in a background browser
+  pane on a laptop).
+
+With eight technicians or fewer the screen is as before, apart from the new button in an opened lane. The planning
+engine and the files that are shared are unchanged.
+
 ## [1.3.0] - 2026-11-28
 
 ### Changed

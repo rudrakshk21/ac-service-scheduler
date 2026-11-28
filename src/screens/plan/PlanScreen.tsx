@@ -7,6 +7,8 @@ import { useWorkspace } from '../../workspace/useWorkspace'
 import { setBase, toggleTechnician } from '../setup/setupActions'
 import { baseAdvice, nothingPlannedHint, prepare, sizeNotice, TESTED_SIZE } from './planData'
 import { DayMap } from './DayMap'
+import { findTechnicians, SEARCH_FROM } from './find'
+import { FindTechnician } from './FindTechnician'
 import { ReportsPanel } from './ReportsPanel'
 import { ShareBar } from './ShareBar'
 import { usePlan, type SwitchNote } from './usePlan'
@@ -21,6 +23,8 @@ export default function PlanScreen() {
   const [today] = useState(() => new Date().toISOString().slice(0, 10))
   const [demo, setDemo] = useState(false)
   const [picked, setPicked] = useState<number | null>(null)
+  const [query, setQuery] = useState('')
+  const [mapChoice, setMapChoice] = useState<string | null>(null)
   const note = useRef<SwitchNote | null>(null)
   const prepared = useMemo(() => prepare(workspace, today), [workspace, today])
   const advice = useMemo(() => baseAdvice(workspace), [workspace])
@@ -29,6 +33,9 @@ export default function PlanScreen() {
   const days = useMemo(() => (result === null ? [] : daysWithVisits(result)), [result])
   const summary = useMemo(() => (input !== null && result !== null ? summarise(input, result) : null), [input, result])
   const day = days.find((d) => d.day === picked)?.day ?? days[0]?.day
+  const names = useMemo(() => input?.technicians.map((x) => x.name) ?? [], [input])
+  /** The technicians the search finds, or undefined when there is no search (then everyone is shown). */
+  const found = useMemo(() => (names.length >= SEARCH_FROM && query.trim() !== '' ? new Set(findTechnicians(names, query)) : undefined), [names, query])
 
   if (demo) {
     return (
@@ -70,6 +77,23 @@ export default function PlanScreen() {
     const tech = workspace.technicians.find((x) => x.name === name)
     note.current = { techName: name, switchedOn: tech?.active !== true }
     update((w) => toggleTechnician(w, name))
+  }
+  const visible = found === undefined ? undefined : (i: number): boolean => found.has(i)
+  /** A search that leaves one route on the day also puts that route on the map. */
+  const search = (text: string): void => {
+    setQuery(text)
+    if (text.trim() === '' || result === null) return
+    const routed = findTechnicians(names, text).filter((i) => result.scheduled.some((s) => s.tech === i && s.day === day))
+    if (routed.length === 1) setMapChoice(String(routed[0]))
+  }
+  const showOnMap = (tech: number): void => {
+    setMapChoice(String(tech))
+    // After the map has drawn the route: bring it into view and put the keyboard on its list of routes.
+    setTimeout(() => {
+      const map = document.getElementById('day-map')
+      map?.scrollIntoView({ block: 'start' })
+      map?.querySelector('select')?.focus({ preventScroll: true })
+    }, 0)
   }
   const left = prepared.left
   const leftOut = left.hold + left.review + left.noPlace
@@ -147,11 +171,19 @@ export default function PlanScreen() {
             {change !== null ? changeText(change) : t('plan.switchHint')}
           </p>
 
-          <Board input={input} result={result} day={day} change={change} busy={busy} onToggle={onToggle} />
+          {names.length >= SEARCH_FROM && (
+            <FindTechnician
+              initial={query}
+              note={found === undefined ? '' : found.size === 0 ? t('plan.find.none') : t('plan.find.count', { shown: formatNumber(found.size), total: formatNumber(names.length) })}
+              onSearch={search}
+            />
+          )}
 
-          <DayMap input={input} result={result} day={day} />
+          <Board input={input} result={result} day={day} change={change} busy={busy} onToggle={onToggle} visible={visible} onShowOnMap={showOnMap} />
 
-          <ShareBar workspace={workspace} input={input} caseIds={prepared.caseIds} planStart={prepared.planStart} result={result} day={day} busy={busy} />
+          <DayMap input={input} result={result} day={day} chosen={mapChoice} onChoose={setMapChoice} />
+
+          <ShareBar workspace={workspace} input={input} caseIds={prepared.caseIds} planStart={prepared.planStart} result={result} day={day} busy={busy} visible={visible} />
 
           <ReportsPanel workspace={workspace} update={update} input={input} result={result} day={day} />
         </>
