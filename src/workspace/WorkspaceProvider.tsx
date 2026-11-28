@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { t } from '../i18n'
+import { localToday } from '../share/dates'
 import { memoryStore, openIndexedStore, type KeyValueStore } from './db'
 import { anyRemoved, applyRetention } from './retention'
 import { WorkspaceContext, type RemovedNotice, type StorageStatus } from './useWorkspace'
@@ -16,7 +17,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   /** Keeps to the retention period the person chose (nothing happens when none is chosen) and remembers what went, for the notice. */
   const settle = useCallback((w: Workspace): Workspace => {
-    const r = applyRetention(w, new Date().toISOString().slice(0, 10))
+    const r = applyRetention(w, localToday())
     if (anyRemoved(r.removed) && w.retentionDays !== undefined) {
       const days = w.retentionDays
       setRemoved((old) => ({ days, cases: (old?.cases ?? 0) + r.removed.cases, reports: (old?.reports ?? 0) + r.removed.reports, changes: (old?.changes ?? 0) + r.removed.changes }))

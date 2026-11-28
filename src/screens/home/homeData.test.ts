@@ -56,11 +56,11 @@ describe('what needs attention', () => {
     })
     expect(attention(w, { notPlanned: 3, noPlace: 2, baseFar: true }, TODAY)).toEqual([
       { id: 'baseFar', count: 1, tone: 'act', href: '#/plan' },
-      { id: 'notPlanned', count: 3, tone: 'act', href: '#/plan' },
+      { id: 'notPlanned', count: 3, tone: 'act', href: '#/plan', part: 'plan-left-out' },
       { id: 'review', count: 2, tone: 'act', href: '#/data' },
       { id: 'noPlace', count: 2, tone: 'act', href: '#/data' },
-      { id: 'notDone', count: 1, tone: 'act', href: '#/plan' },
-      { id: 'markDone', count: 1, tone: 'act', href: '#/plan' },
+      { id: 'notDone', count: 1, tone: 'act', href: '#/plan', part: 'plan-reports' },
+      { id: 'markDone', count: 1, tone: 'act', href: '#/plan', part: 'plan-reports' },
       { id: 'backup', count: 58, tone: 'act', href: null },
       { id: 'hold', count: 1, tone: 'note', href: '#/data' },
       { id: 'techsOff', count: 1, tone: 'note', href: '#/setup' },
@@ -69,6 +69,15 @@ describe('what needs attention', () => {
   it('counts only the latest report day for visits not wholly done', () => {
     const w = ws({ technicians: [tech('Asha')], cases: [kase('1', 'done')], reports: [report('9', '2026-11-20', 'not_done'), report('1', '2026-11-27', 'done')], lastBackupAt: TODAY })
     expect(attention(w, none, TODAY)).toEqual([])
+  })
+  it('counts a visit not wholly done only while its case is still open', () => {
+    const w = ws({
+      technicians: [tech('Asha')],
+      cases: [kase('1', 'done'), kase('2', 'closed'), kase('3', 'ignored'), kase('4', 'hold'), kase('5'), kase('6', 'review')],
+      reports: ['1', '2', '3', '4', '5', '6', '7'].map((id) => report(id, '2026-11-27', 'not_done')),
+      lastBackupAt: TODAY,
+    })
+    expect(attention(w, none, TODAY).find((a) => a.id === 'notDone')?.count).toBe(3)
   })
 })
 

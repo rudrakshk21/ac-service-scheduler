@@ -3,6 +3,21 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow
 [Semantic Versioning](https://semver.org). Each pull request that changes what a user sees adds a line here.
 
+## [1.5.1] - 2026-11-28
+
+### Fixed
+
+- **"Today" is the date where you are.** It was the date in Greenwich: until 05:30 in India the app still showed, and
+  planned from, yesterday, and in the Americas it moved to tomorrow in the evening and called that day's route old.
+- **Reports of an earlier day can be read.** The plan starts today, so yesterday's reports could not be shown. *Plan*
+  now lists them under *Other days*, with what was not wholly done.
+- **Home leads to the right place.** *Cases could not be planned* and the entries about reports open *Plan* at that part
+  instead of at its top.
+- A visit reported not wholly done leaves *Needs attention* once its case is done, closed or ignored.
+- On *Plan*, the lists of problems keep their look when it is the first screen opened, and the four jump buttons fit a
+  narrow phone.
+- Buttons that led to "the data" now say *cases* or *what was imported*.
+
 ## [1.5.0] - 2026-11-28
 
 ### Added

@@ -68,6 +68,38 @@ export interface DaySummary {
   other: number
 }
 
+/** Visits not wholly done are listed by technician, then by case. */
+const byTechnicianAndCase = (a: StoredReport, b: StoredReport): number => a.technician.localeCompare(b.technician) || a.caseId.localeCompare(b.caseId)
+
+export interface ReportDay {
+  date: string
+  done: number
+  partly: number
+  notDone: number
+  /** The visits that were not wholly done. */
+  problems: StoredReport[]
+}
+
+/** The reports of each day that has any, the latest day first. */
+export function reportDays(reports: StoredReport[]): ReportDay[] {
+  const days = new Map<string, ReportDay>()
+  for (const r of reports) {
+    let day = days.get(r.date)
+    if (day === undefined) {
+      day = { date: r.date, done: 0, partly: 0, notDone: 0, problems: [] }
+      days.set(r.date, day)
+    }
+    if (r.status === 'done') day.done += 1
+    else {
+      if (r.status === 'partly') day.partly += 1
+      else day.notDone += 1
+      day.problems.push(r)
+    }
+  }
+  for (const day of days.values()) day.problems.sort(byTechnicianAndCase)
+  return [...days.values()].sort((a, b) => b.date.localeCompare(a.date))
+}
+
 /** How the reports stand against the plan of one day (`date` is `YYYY-MM-DD`; `planned` are the day's planned visits). */
 export function daySummary(reports: StoredReport[], date: string, planned: { caseId: string; technician: string }[]): DaySummary {
   const day = reports.filter((r) => r.date === date)
@@ -88,7 +120,7 @@ export function daySummary(reports: StoredReport[], date: string, planned: { cas
     else summary.notDone += 1
   }
   summary.other = day.filter((r) => !plannedIds.has(r.caseId)).length
-  summary.problems = day.filter((r) => r.status !== 'done').sort((a, b) => a.technician.localeCompare(b.technician) || a.caseId.localeCompare(b.caseId))
+  summary.problems = day.filter((r) => r.status !== 'done').sort(byTechnicianAndCase)
   summary.waiting = [...waiting].map(([technician, visits]) => ({ technician, visits })).sort((a, b) => b.visits - a.visits || a.technician.localeCompare(b.technician))
   return summary
 }

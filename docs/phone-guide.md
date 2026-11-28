@@ -110,7 +110,8 @@ phone you plan with, then, in **Plan**, under *Reports from technicians*:
    rest are read anyway. Opening the same file twice changes nothing, and for a case reported more than once the newest
    report is kept, whatever order the files are opened in.
 2. The panel reads the reports against the plan of the day you chose: how many visits are reported, how many are done,
-   partly done and not done, which were not wholly done and why, and which technicians have not reported yet.
+   partly done and not done, which were not wholly done and why, and which technicians have not reported yet. The plan
+   starts today, so the reports of an earlier day (yesterday's, the next morning) are listed under **Other days**.
 3. **Mark reported done as done** marks the cases reported *Done* as done in the workspace, so the next plan does not
    visit them again. Nothing is marked until you press it.
 4. The **Reports from technicians** table in the Excel file (and as a CSV) lists every report with its remarks.

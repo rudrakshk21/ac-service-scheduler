@@ -348,4 +348,6 @@
   cursor: pointer;
 }
 .plan-jump:hover { border-color: var(--accent); }
-#plan-board, #day-map, #plan-share, #plan-reports { scroll-margin-top: 76px; }
+/* On a phone the four share the width. A longer language still scrolls sideways. */
+@media (max-width: 420px) { .plan-jump { flex-grow: 1; padding: 0 8px; } }
+#plan-board, #day-map, #plan-share, #plan-reports, #plan-left-out { scroll-margin-top: 76px; }

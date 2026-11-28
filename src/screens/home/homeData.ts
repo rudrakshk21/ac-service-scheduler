@@ -1,4 +1,5 @@
 import type { RoutePack } from '../../share/routePack'
+import type { PlanPart } from '../plan/planParts'
 import { backupDue } from '../../workspace/backup'
 import type { StoredReport } from '../../workspace/reportRecords'
 import { markReportedDone } from '../../workspace/reports'
@@ -55,6 +56,8 @@ export interface Attention {
   tone: 'act' | 'note'
   /** Where to go, or null when the action is on the home screen itself. */
   href: string | null
+  /** The part of that screen where it is dealt with, when the screen is long. */
+  part?: PlanPart
 }
 
 /** What the plan knows that the stored data alone does not. */
@@ -69,14 +72,17 @@ export interface PlanFacts {
 export function attention(w: Workspace, facts: PlanFacts, today: string): Attention[] {
   const inState = (state: string): number => w.cases.filter((c) => c.state === state).length
   const latest = latestReports(w.reports)
+  // A visit not wholly done wants a look only while its case is still open.
+  const open = new Set(w.cases.filter((c) => c.state === 'active' || c.state === 'hold' || c.state === 'review').map((c) => c.caseId))
+  const unfinished = w.reports.filter((r) => r.date === latest?.date && r.status !== 'done' && open.has(r.caseId)).length
   const backup = backupDue(w, today)
   const all: Attention[] = [
     { id: 'baseFar', count: facts.baseFar ? 1 : 0, tone: 'act', href: '#/plan' },
-    { id: 'notPlanned', count: facts.notPlanned, tone: 'act', href: '#/plan' },
+    { id: 'notPlanned', count: facts.notPlanned, tone: 'act', href: '#/plan', part: 'plan-left-out' },
     { id: 'review', count: inState('review'), tone: 'act', href: '#/data' },
     { id: 'noPlace', count: facts.noPlace, tone: 'act', href: '#/data' },
-    { id: 'notDone', count: latest === null ? 0 : latest.partly + latest.notDone, tone: 'act', href: '#/plan' },
-    { id: 'markDone', count: markReportedDone(w).marked, tone: 'act', href: '#/plan' },
+    { id: 'notDone', count: unfinished, tone: 'act', href: '#/plan', part: 'plan-reports' },
+    { id: 'markDone', count: markReportedDone(w).marked, tone: 'act', href: '#/plan', part: 'plan-reports' },
     { id: 'backup', count: backup.due ? backup.days : 0, tone: 'act', href: null },
     { id: 'hold', count: inState('hold'), tone: 'note', href: '#/data' },
     { id: 'techsOff', count: w.technicians.filter((t) => !t.active).length, tone: 'note', href: '#/setup' },
