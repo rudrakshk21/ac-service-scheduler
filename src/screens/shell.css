@@ -298,6 +298,10 @@
 .badge-warn { border-color: var(--warn); color: var(--warn); }
 .badge-bad { border-color: var(--bad); color: var(--bad); }
 
+/* A list of things that need a look (Cases, Import, Plan). */
+.issues { display: grid; gap: 6px; }
+.issues li { padding: 8px 12px; border-inline-start: 4px solid var(--warn); background: var(--surface); overflow-wrap: anywhere; }
+
 .visually-hidden {
   position: absolute;
   width: 1px;

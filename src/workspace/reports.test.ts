@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { ReportFile, Visit } from '../share/report'
 import type { StoredCase } from '../intake/import/merge'
 import { readStoredReports } from './reportRecords'
-import { clearReports, daySummary, markReportedDone, mergeReports } from './reports'
+import { clearReports, daySummary, markReportedDone, mergeReports, reportDays } from './reports'
 import { readWorkspace, emptyWorkspace, type Workspace } from './workspace'
 
 const file = (technician: string, date: string, createdAt: string, visits: Visit[]): ReportFile => ({ reportVersion: 1, site: 'Centre', technician, date, createdAt, visits })
@@ -101,6 +101,23 @@ describe('daySummary', () => {
   })
   it('says nothing is reported when no report is for the day', () => {
     expect(daySummary([], D, planned)).toMatchObject({ planned: 5, reported: 0, unreported: 5, problems: [], other: 0 })
+  })
+})
+
+describe('reportDays', () => {
+  it('sums up each day that has reports, the latest first, with what was not wholly done by technician and case', () => {
+    const reports = mergeReports(emptyWorkspace(), [
+      file('Bo', '2026-11-22', T1, [{ caseId: 'B1', status: 'partly', reason: 'no_time' }, done('B2')]),
+      file('Bo', D, T1, [{ caseId: 'B3', status: 'partly' }]),
+      file('Asha', D, T1, [done('A1'), { caseId: 'A2', status: 'not_done' }]),
+    ]).workspace.reports
+    const days = reportDays(reports)
+    expect(days.map((d) => [d.date, d.done, d.partly, d.notDone])).toEqual([[D, 1, 1, 1], ['2026-11-22', 1, 1, 0]])
+    expect(days[0].problems.map((p) => p.caseId)).toEqual(['A2', 'B3'])
+    expect(days[1].problems.map((p) => p.caseId)).toEqual(['B1'])
+  })
+  it('is empty without reports', () => {
+    expect(reportDays([])).toEqual([])
   })
 })
 

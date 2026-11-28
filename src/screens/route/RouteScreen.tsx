@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { t, tn } from '../../i18n'
+import { localToday } from '../../share/dates'
 import type { Visit } from '../../share/report'
 import { PackError, parsePack, staleness, type RoutePack } from '../../share/routePack'
 import { memoryStore, openIndexedStore, type KeyValueStore } from '../../workspace/db'
@@ -29,7 +30,7 @@ export default function RouteScreen() {
   useEffect(forgetAskedRoute, [])
   const [error, setError] = useState<string | null>(null)
   const [removing, setRemoving] = useState<string | null>(null)
-  const [today] = useState(() => new Date().toISOString().slice(0, 10))
+  const [today] = useState(() => localToday())
 
   useEffect(() => {
     let live = true

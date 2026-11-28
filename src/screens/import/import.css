@@ -137,7 +137,4 @@ details.options .grid { display: grid; gap: 12px; padding-top: 8px; }
 .bar .fill { display: block; height: 100%; background: var(--ok); }
 .bar .pct { text-align: end; font-variant-numeric: tabular-nums; }
 
-.issues { display: grid; gap: 6px; }
-.issues li { padding: 8px 12px; border-inline-start: 4px solid var(--warn); background: var(--surface); overflow-wrap: anywhere; }
-
 .done-box { display: grid; gap: 12px; padding: 20px; border: 1px solid var(--ok); border-radius: 14px; background: var(--surface); }

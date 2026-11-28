@@ -4,6 +4,7 @@ import { formatNumber, localeCode, t, tn, type PluralKey } from '../../i18n'
 import { intlLocale } from '../../i18n/locales'
 import { starterSite } from '../../intake/site/starter'
 import type { PlanInput, PlanResult } from '../../engine'
+import { localToday } from '../../share/dates'
 import type { RoutePack } from '../../share/routePack'
 import { openIndexedStore } from '../../workspace/db'
 import { useWorkspace } from '../../workspace/useWorkspace'
@@ -12,7 +13,7 @@ import { saveBackupFile } from '../files'
 import { Icon } from '../Icon'
 import { baseAdvice, prepare } from '../plan/planData'
 import { usePlan, type SwitchNote } from '../plan/usePlan'
-import { askForDay, askForDemo, askForRoute, askForState } from '../requests'
+import { askForDay, askForDemo, askForPart, askForRoute, askForState } from '../requests'
 import { longDate } from '../route/format'
 import { loadPacks } from '../route/packStore'
 import { attention, isNewcomer, latestReports, routeToShow, setupSteps, splitLanes, type Attention } from './homeData'
@@ -38,7 +39,7 @@ function useDevicePacks(): RoutePack[] {
  */
 export default function HomeScreen() {
   const { workspace, update } = useWorkspace()
-  const [today] = useState(() => new Date().toISOString().slice(0, 10))
+  const [today] = useState(() => localToday())
   const newcomer = isNewcomer(workspace)
   const prepared = useMemo(() => prepare(workspace, today), [workspace, today])
   const noteRef = useRef<SwitchNote | null>(null)
@@ -143,7 +144,7 @@ export default function HomeScreen() {
               <section className="card home-panel" aria-labelledby="home-reports">
                 <h2 id="home-reports">{t('home.reports', { date: longDate(latest.date) })}</h2>
                 <p>{t('home.reports.line', { done: formatNumber(latest.done), partly: formatNumber(latest.partly), notDone: formatNumber(latest.notDone) })}</p>
-                <p><a href="#/plan">{t('home.reports.open')}</a></p>
+                <p><a href="#/plan" onClick={() => askForPart('plan-reports')}>{t('home.reports.open')}</a></p>
               </section>
             )}
 
@@ -286,7 +287,13 @@ function AttentionRow({ item, onBackup }: { item: Attention; onBackup: () => voi
           <button type="button" className="btn" onClick={onBackup}>{t('home.attn.saveBackup')}</button>
         </div>
       ) : (
-        <a href={item.href} onClick={state === null ? undefined : () => askForState(state)}>
+        <a
+          href={item.href}
+          onClick={() => {
+            if (state !== null) askForState(state)
+            if (item.part !== undefined) askForPart(item.part)
+          }}
+        >
           {body}
           <Icon name="forward" />
         </a>

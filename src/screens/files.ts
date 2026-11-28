@@ -1,3 +1,4 @@
+import { localToday } from '../share/dates'
 import { markBackedUp, serializeWorkspace } from '../workspace/backup'
 import type { Workspace } from '../workspace/workspace'
 
@@ -26,7 +27,7 @@ export function readText(file: File): Promise<string> {
 }
 
 /** `2026-11-21` for file names. */
-export const stamp = (): string => new Date().toISOString().slice(0, 10)
+export const stamp = (): string => localToday()
 
 /** Saves a backup file of everything and remembers the day, so the reminder starts again from today. */
 export function saveBackupFile(workspace: Workspace, update: (change: (w: Workspace) => Workspace) => void): void {

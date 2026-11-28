@@ -3,13 +3,15 @@ import { Board } from '../../demo/Board'
 import { changeText } from '../../demo/changeText'
 import { daysWithVisits, summarise } from '../../demo/viewModel'
 import { formatNumber, t, tn } from '../../i18n'
+import { localToday } from '../../share/dates'
 import { useWorkspace } from '../../workspace/useWorkspace'
 import { setBase, toggleTechnician } from '../setup/setupActions'
 import { baseAdvice, nothingPlannedHint, prepare, sizeNotice, TESTED_SIZE } from './planData'
 import { DayMap } from './DayMap'
-import { askedDay, askedDemo, forgetAskedDay, forgetAskedDemo } from '../requests'
+import { askedDay, askedDemo, askedPart, forgetAskedDay, forgetAskedDemo, forgetAskedPart } from '../requests'
 import { findTechnicians, SEARCH_FROM } from './find'
 import { PlanJumps } from './PlanJumps'
+import { goToPart } from './planParts'
 import { FindTechnician } from './FindTechnician'
 import { ReportsPanel } from './ReportsPanel'
 import { ShareBar } from './ShareBar'
@@ -22,12 +24,15 @@ const hours = (n: number): string => formatNumber(n, { minimumFractionDigits: 0,
 
 export default function PlanScreen() {
   const { workspace, update } = useWorkspace()
-  const [today] = useState(() => new Date().toISOString().slice(0, 10))
+  const [today] = useState(() => localToday())
   const [demo, setDemo] = useState(askedDemo)
   const [picked, setPicked] = useState<number | null>(askedDay)
+  /** A part of this screen asked for from elsewhere, until it has been gone to. */
+  const [part, setPart] = useState(askedPart)
   useEffect(() => {
     forgetAskedDay()
     forgetAskedDemo()
+    forgetAskedPart()
   }, [])
   const [query, setQuery] = useState('')
   const [mapChoice, setMapChoice] = useState<string | null>(null)
@@ -42,6 +47,16 @@ export default function PlanScreen() {
   const names = useMemo(() => input?.technicians.map((x) => x.name) ?? [], [input])
   /** The technicians the search finds, or undefined when there is no search (then everyone is shown). */
   const found = useMemo(() => (names.length >= SEARCH_FROM && query.trim() !== '' ? new Set(findTechnicians(names, query)) : undefined), [names, query])
+
+  // Once there is a plan to hold the part. The wait lets the shell put the new screen at its top first.
+  useEffect(() => {
+    if (part === null || result === null) return
+    const wait = setTimeout(() => {
+      goToPart(part)
+      setPart(null)
+    }, 0)
+    return () => clearTimeout(wait)
+  }, [part, result])
 
   if (demo) {
     return (
@@ -200,7 +215,7 @@ export default function PlanScreen() {
       )}
 
       {result !== null && result.unscheduled.length > 0 && (
-        <section className="stack-tight" aria-label={t('plan.notPlanned.aria')} style={{ marginTop: 24 }}>
+        <section id="plan-left-out" tabIndex={-1} className="stack-tight" aria-label={t('plan.notPlanned.aria')} style={{ marginTop: 24 }}>
           <h2 className="step-heading">{t('plan.notPlanned.title', { count: formatNumber(result.unscheduled.length) })}</h2>
           <ul className="issues">
             {result.unscheduled.slice(0, 20).map((u) => <li key={u.id}><b>{u.id}</b>: {u.reason}</li>)}

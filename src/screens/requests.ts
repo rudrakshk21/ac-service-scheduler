@@ -1,14 +1,25 @@
 /**
- * What one screen asks of the next: which day the plan should open on, which cases the list should show. Kept in memory.
+ * What one screen asks of the next: which day and which part the plan should open on, which cases the list should show.
+ * Kept in memory.
  * The next screen reads it as it starts and forgets it once it is shown, so going back later starts as usual. (Reading
  * and forgetting are apart because React may build a screen's first state twice.)
  */
 import type { StoredState } from '../intake/import/merge'
+import type { PlanPart } from './plan/planParts'
 
 let day: number | null = null
 let state: StoredState | null = null
 let demo = false
 let route: string | null = null
+let part: PlanPart | null = null
+
+export const askForPart = (p: PlanPart): void => {
+  part = p
+}
+export const askedPart = (): PlanPart | null => part
+export const forgetAskedPart = (): void => {
+  part = null
+}
 
 export const askForDay = (d: number): void => {
   day = d

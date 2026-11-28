@@ -4,9 +4,11 @@ import { dayLabel } from '../../demo/viewModel'
 import { formatNumber, t, tn } from '../../i18n'
 import { isoOf } from '../../share/dates'
 import { MAX_REPORT_CHARS, parseReport, type ReportFile } from '../../share/report'
-import { clearReports, daySummary, markReportedDone, mergeReports } from '../../workspace/reports'
+import type { StoredReport } from '../../workspace/reportRecords'
+import { clearReports, daySummary, markReportedDone, mergeReports, reportDays } from '../../workspace/reports'
 import type { Workspace } from '../../workspace/workspace'
 import { readText } from '../files'
+import { longDate } from '../route/format'
 
 interface Props {
   workspace: Workspace
@@ -20,6 +22,25 @@ interface Props {
 /** A file larger than this is not a report (a report is limited to `MAX_REPORT_CHARS` characters; this leaves room for UTF-8). */
 const MAX_FILE_BYTES = MAX_REPORT_CHARS * 4
 const SHOWN = 20
+const OTHER_DAYS = 7
+
+/** Visits that were not wholly done, the first `SHOWN` of them. */
+function Problems({ list }: { list: StoredReport[] }) {
+  return (
+    <>
+      <ul className="issues">
+        {list.slice(0, SHOWN).map((p) => (
+          <li key={`${p.caseId}|${p.date}`}>
+            <b>{p.caseId}</b>, {p.technician}: {t(`report.status.${p.status}`)}
+            {p.reason !== undefined && `, ${t(`report.reason.${p.reason}`)}`}
+            {p.remarks !== undefined && `, “${p.remarks}”`}
+          </li>
+        ))}
+      </ul>
+      {list.length > SHOWN && <p className="muted small">{t('reports.problemMore', { count: formatNumber(list.length - SHOWN) })}</p>}
+    </>
+  )
+}
 
 /**
  * What technicians reported. The planner opens many report files at once; the reports are read against the plan of the
@@ -38,6 +59,8 @@ export function ReportsPanel({ workspace, update, input, result, day }: Props) {
   )
   const summary = useMemo(() => daySummary(workspace.reports, date, planned), [workspace.reports, date, planned])
   const markable = useMemo(() => markReportedDone(workspace).marked, [workspace])
+  const others = useMemo(() => reportDays(workspace.reports).filter((d) => d.date !== date), [workspace.reports, date])
+  const nothingHere = summary.reported === 0 && summary.other === 0
 
   async function open(files: FileList | null): Promise<void> {
     if (files === null || files.length === 0) return
@@ -97,7 +120,7 @@ export function ReportsPanel({ workspace, update, input, result, day }: Props) {
         </div>
       )}
 
-      {summary.reported === 0 && summary.other === 0 ? (
+      {nothingHere ? (
         <p className="muted">{t('reports.none')}</p>
       ) : (
         <div className="stack-tight">
@@ -114,16 +137,7 @@ export function ReportsPanel({ workspace, update, input, result, day }: Props) {
       {summary.problems.length > 0 && (
         <div className="stack-tight">
           <b>{t('reports.problems')}</b>
-          <ul className="issues">
-            {summary.problems.slice(0, SHOWN).map((p) => (
-              <li key={`${p.caseId}|${p.date}`}>
-                <b>{p.caseId}</b>, {p.technician}: {t(`report.status.${p.status}`)}
-                {p.reason !== undefined && `, ${t(`report.reason.${p.reason}`)}`}
-                {p.remarks !== undefined && `, “${p.remarks}”`}
-              </li>
-            ))}
-          </ul>
-          {summary.problems.length > SHOWN && <p className="muted small">{t('reports.problemMore', { count: formatNumber(summary.problems.length - SHOWN) })}</p>}
+          <Problems list={summary.problems} />
         </div>
       )}
 
@@ -132,6 +146,21 @@ export function ReportsPanel({ workspace, update, input, result, day }: Props) {
           {t('reports.waiting')} {summary.waiting.slice(0, 10).map((w) => `${w.technician} (${formatNumber(w.visits)})`).join(', ')}
           {summary.waiting.length > 10 && `, ${t('reports.waitingMore', { count: formatNumber(summary.waiting.length - 10) })}`}
         </p>
+      )}
+
+      {/* The plan holds today and later, so a past day cannot be chosen above: its reports are listed here. */}
+      {others.length > 0 && (
+        <div className="stack-tight">
+          <b>{t('reports.otherDays')}</b>
+          {others.slice(0, OTHER_DAYS).map((d, i) => (
+            // With nothing to show for the chosen day, the latest of the others starts open.
+            <details key={d.date} className="reports-day" open={i === 0 && nothingHere}>
+              <summary>{t('reports.otherDay', { day: longDate(d.date), done: formatNumber(d.done), partly: formatNumber(d.partly), notDone: formatNumber(d.notDone) })}</summary>
+              {d.problems.length === 0 ? <p className="muted small">{t('reports.allDone')}</p> : <Problems list={d.problems} />}
+            </details>
+          ))}
+          {others.length > OTHER_DAYS && <p className="muted small">{tn('reports.olderDays', others.length - OTHER_DAYS)}</p>}
+        </div>
       )}
 
       {markable > 0 && (
