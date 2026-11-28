@@ -351,3 +351,17 @@ the frame, which the spreading itself takes into account (a first version clampe
 recomputes it when the zoom or the width changes (not when panning), draws a small dot at the true place joined by a line to the
 moved marker, and says so under the map. Route lines are unchanged: they go to the true places. Keyboard order, labels and the
 accessible names are unchanged; axe finds nothing, in light and dark at 320 px.
+
+## 15. One route at a time (1.3.0)
+
+Reported by the owner on their own data: the map of a day with 20 technicians could not be read, and the way from stop to stop
+could not be followed. Reproduced with an invented set of the same shape (one place with 28 of 80 stops). Three causes, all in the
+drawing: every route on one map; one marker for every stop (a busy place burst into a fan, worse after section 14); and lines
+between true points, so stops at one place had no line and an out-and-back trip drew one line over the other.
+
+Now: one route at a time (a list and Previous / Next; the map is fitted to it), one marker for each place with its stop numbers,
+arrows from marker to marker bent to the left of the way travelled (so A to B and B to A separate; a repeated trip bends further),
+the order written under the map, and an overview of all technicians that shows places and counts only. The pure parts are in
+`src/map/route.ts` (grouping, order, legs, curve geometry, overview), tested; `declutter` is still used for markers that would
+overlap (64 px apart on a route so a short arrow can be seen, 46 px in the overview). `MapCanvas` keeps the chosen technician
+across days and resets zoom and selection when what it shows changes. The labels A, B, C and `labelsFor` are removed.

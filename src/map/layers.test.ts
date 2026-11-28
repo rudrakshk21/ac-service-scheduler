@@ -1,11 +1,10 @@
-import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { plan } from '../engine/index'
 import type { StoredCase } from '../intake/import/merge'
 import { prepare } from '../screens/plan/planData'
 import { buildPack } from '../share/routePack'
 import { emptyWorkspace, type Workspace } from '../workspace/workspace'
-import { dayLayers, labelsFor, packLayers, PALETTE_SIZE } from './layers'
+import { dayLayers, packLayers, PALETTE_SIZE } from './layers'
 
 const stored = (id: string, over: Partial<StoredCase> = {}): StoredCase => ({
   caseId: id, workTypeName: 'Service', place: 'North', state: 'active', reportedAt: '2026-10-10', overrides: {},
@@ -25,50 +24,6 @@ function fixture(technicians?: Workspace['technicians']) {
   const day = result.scheduled[0].day
   return { input: p.input, result, day }
 }
-
-describe('labelsFor', () => {
-  it('uses the first letter of each name, in capitals', () => {
-    expect(labelsFor(['Asha K.', 'bilal', 'Chitra'])).toEqual(['A', 'B', 'C'])
-  })
-  it('lengthens the label until each one is different', () => {
-    expect(labelsFor(['Asha', 'Anil', 'Bo'])).toEqual(['As', 'An', 'B'])
-    expect(labelsFor(['Ann', 'Anil'])).toEqual(['Ann', 'Ani'])
-  })
-  it('gives names that stay alike a spare letter, so no two labels are alike', () => {
-    expect(labelsFor(['Sam', 'Sam', 'Sam'])).toEqual(['A', 'B', 'C'])
-  })
-  it('keeps a label short when names only differ by a number: a label is never longer than the marker can hold', () => {
-    const labels = labelsFor(['Technician 01', 'Technician 02', 'Technician 03', 'Technician 04'])
-    expect(labels).toEqual(['A', 'B', 'C', 'D'])
-    expect(labelsFor(['Tech 1', 'Tech 10'])).toEqual(['A', 'B'])
-  })
-  it('never ends a label with a digit, which would read as the visit number that follows it', () => {
-    for (const label of labelsFor(['Team 1', 'Team 2', 'Asha 7', 'Asha 8', 'Bo'])) expect(label).not.toMatch(/\d$/)
-  })
-  it('takes a spare letter that no other label uses', () => {
-    expect(labelsFor(['Asha', 'Technician 01', 'Technician 02'])).toEqual(['A', 'B', 'C'])
-    expect(labelsFor(['B', 'Technician 01', 'Technician 02'])).toEqual(['B', 'A', 'C'])
-  })
-  it('goes on to two letters when more than 26 names are alike', () => {
-    const labels = labelsFor(Array.from({ length: 30 }, (_, i) => `Technician ${i + 1}`))
-    expect(new Set(labels).size).toBe(30)
-    expect(labels[26]).toBe('AA')
-  })
-  it('gives every label at most three characters, and no two the same, whatever the names', () => {
-    const name = fc.string({ maxLength: 14 })
-    fc.assert(
-      fc.property(fc.array(name, { maxLength: 40 }), (names) => {
-        const labels = labelsFor(names)
-        expect(new Set(labels.map((l) => l.toLocaleLowerCase())).size).toBe(names.length)
-        for (const l of labels) expect(Array.from(l).length).toBeLessThanOrEqual(3)
-      }),
-    )
-  })
-  it('copes with an empty name and an empty list', () => {
-    expect(labelsFor([''])).toEqual(['1'])
-    expect(labelsFor([])).toEqual([])
-  })
-})
 
 describe('dayLayers', () => {
   it('has one layer for each technician with visits on the day, in technician order, with the base', () => {
@@ -115,14 +70,13 @@ describe('dayLayers', () => {
     expect(asha.path.at(-1)).toEqual({ lat: 19.95, lon: 30.1 })
   })
 
-  it('gives each technician a colour from the palette by their place in the list, and a distinct label', () => {
+  it('gives each technician a colour from the palette by their place in the list', () => {
     const { input, result, day } = fixture()
     const data = dayLayers(input, result, day)
     for (const l of data.layers) {
       const tech = input.technicians.findIndex((t) => t.name === l.name)
       expect(l.colour).toBe(tech % PALETTE_SIZE)
     }
-    expect(new Set(data.layers.map((l) => l.label)).size).toBe(data.layers.length)
   })
 
   it('has no layers for a day without visits', () => {

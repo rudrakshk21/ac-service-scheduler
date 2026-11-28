@@ -34,7 +34,14 @@
 .map-c6 { --c: var(--t6); }
 .map-c7 { --c: var(--t7); }
 
+.map-block { display: grid; gap: 8px; min-width: 0; }
 .map-wrap { display: grid; gap: 8px; min-width: 0; }
+
+.map-choose { display: grid; gap: 8px; }
+.map-choose .field { max-width: 420px; }
+
+/* The order of travel in words: the arrows on the map say the same. */
+.map-order { margin: 0; overflow-wrap: anywhere; }
 
 .map-svg {
   display: block;
@@ -50,6 +57,12 @@
 
 .map-line { fill: none; stroke: var(--c); stroke-linejoin: round; stroke-linecap: round; }
 .map-leg { fill: none; stroke: var(--c); stroke-linecap: round; opacity: 0.6; }
+/* The arrow head in the middle of a leg, pointing the way travelled; a halo keeps it clear where lines cross. */
+.map-arrow { fill: var(--c); stroke: var(--surface); stroke-width: 1.5px; stroke-linejoin: round; }
+
+/* The overview of all technicians: places only, in the colour of the text. */
+.map-all { --c: var(--ink); }
+.map-all.map-stop text { fill: var(--surface); }
 
 /* Stops at one place have their markers moved apart; a small dot marks the true place and a thin line joins it to the marker. */
 .map-leader line { stroke: var(--c); stroke-linecap: round; opacity: 0.75; }
@@ -71,20 +84,6 @@
 
 .map-tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .map-tools .btn { min-width: 48px; }
-
-.map-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 0; margin: 0; }
-.map-legend li { display: inline-flex; align-items: center; gap: 8px; }
-.map-swatch {
-  display: inline-grid;
-  place-items: center;
-  min-width: 32px;
-  height: 28px;
-  padding: 0 8px;
-  border-radius: 14px;
-  background: var(--c);
-  color: var(--on-map);
-  font-weight: 700;
-}
 
 @media print {
   .print-area .map-svg { border-color: #888; background: #fff; }
