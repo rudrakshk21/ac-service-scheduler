@@ -3,11 +3,13 @@ import { t } from '../i18n'
 import { LanguageSelect } from '../i18n/LanguageSelect'
 import { useWorkspace } from '../workspace/useWorkspace'
 import { BackupNotice } from './BackupNotice'
+import { BrandMark, Icon } from './Icon'
 import { RetentionNotice } from './RetentionNotice'
 import { hashFor, TABS, tabFromHash, type Tab } from './nav'
 import { UpdateBanner } from './UpdateBanner'
 import './shell.css'
 
+const Home = lazy(() => import('./home/HomeScreen'))
 const Plan = lazy(() => import('./plan/PlanScreen'))
 const SetupScreen = lazy(() => import('./setup/SetupScreen'))
 const ImportScreen = lazy(() => import('./import/ImportScreen'))
@@ -15,6 +17,7 @@ const DataScreen = lazy(() => import('./data/DataScreen'))
 const RouteScreen = lazy(() => import('./route/RouteScreen'))
 
 function Screen({ tab }: { tab: Tab }) {
+  if (tab === 'home') return <Home />
   if (tab === 'plan') return <Plan />
   if (tab === 'data') return <DataScreen />
   if (tab === 'import') return <ImportScreen />
@@ -34,13 +37,14 @@ export function AppShell() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  // After a tab change, move focus to the new screen so keyboard and screen-reader users start at its top.
+  // After a change of screen, start at its top and move focus there, so keyboard and screen-reader users start with it.
   useEffect(() => {
     if (first.current) {
       first.current = false
       return
     }
-    main.current?.focus()
+    window.scrollTo(0, 0)
+    main.current?.focus({ preventScroll: true })
   }, [tab])
 
   return (
@@ -50,23 +54,40 @@ export function AppShell() {
         {t('nav.skip')}
       </button>
       <header className="shell-top">
-        <span className="brand">{t('app.name')}</span>
-        <LanguageSelect />
+        <a className="brand" href={hashFor('home')}>
+          <BrandMark />
+          <span>{t('app.name')}</span>
+        </a>
+        <div className="shell-tools">
+          <LanguageSelect />
+          <a className="icon-link gear-link" href={hashFor('setup')} aria-label={t('nav.setup')} aria-current={tab === 'setup' ? 'page' : undefined}>
+            <Icon name="setup" />
+          </a>
+        </div>
       </header>
-      {status === 'memory' && message !== null && (
-        <p className="banner" role="status">
-          {message}
-        </p>
-      )}
-      <UpdateBanner />
-      <BackupNotice />
-      <RetentionNotice />
+      <div className="banners">
+        {status === 'memory' && message !== null && (
+          <p className="banner" role="status">
+            {message}
+          </p>
+        )}
+        <UpdateBanner />
+        {/* Home lists a backup that is due among the things that need attention. */}
+        {tab !== 'home' && <BackupNotice />}
+        <RetentionNotice />
+      </div>
       <nav className="shell-nav" aria-label={t('nav.main')}>
+        {/* On a wide screen the name lives in the rail (the one in the header is hidden there, and this one on a phone). */}
+        <a className="brand rail-brand" href={hashFor('home')}>
+          <BrandMark />
+          <span>{t('app.name')}</span>
+        </a>
         <ul>
           {TABS.map((item) => (
-            <li key={item.id}>
+            <li key={item.id} className={item.place === undefined ? undefined : `nav-${item.place}`}>
               <a href={hashFor(item.id)} aria-current={item.id === tab ? 'page' : undefined}>
-                {t(item.labelKey)}
+                <span className="nav-icon"><Icon name={item.icon} /></span>
+                <span>{t(item.labelKey)}</span>
               </a>
             </li>
           ))}

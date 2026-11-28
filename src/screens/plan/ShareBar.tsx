@@ -63,7 +63,7 @@ export function ShareBar({ workspace, input, caseIds, planStart, result, day, bu
   }
 
   return (
-    <section className="share-panel stack-tight" aria-label={t('share.title')}>
+    <section id="plan-share" tabIndex={-1} className="share-panel stack-tight" aria-label={t('share.title')}>
       <h2 className="step-heading">{t('share.title')}</h2>
 
       <div className="stack-tight">

@@ -4,6 +4,7 @@ import type { StoredCase, StoredState } from '../../intake/import/merge'
 import { setCaseOverride } from '../../workspace/actions'
 import { useWorkspace } from '../../workspace/useWorkspace'
 import { kindLabel } from '../import/importFlow'
+import { askedState, forgetAskedState } from '../requests'
 import { countsByState, exceptionQueue, filterCases, STATE_ORDER, stateLabel, techniciansView, workTypeIndex } from './dataView'
 import '../import/import.css'
 import './data.css'
@@ -68,7 +69,8 @@ function CaseDetail({ c, onBack }: { c: StoredCase; onBack: () => void }) {
 export default function DataScreen() {
   const { workspace } = useWorkspace()
   const { cases, technicians, site, imports } = workspace
-  const [state, setState] = useState<StoredState | 'all'>('all')
+  const [state, setState] = useState<StoredState | 'all'>(() => askedState() ?? 'all')
+  useEffect(forgetAskedState, [])
   const [query, setQuery] = useState('')
   const [limit, setLimit] = useState(PAGE)
   const [openId, setOpenId] = useState<string | null>(null)

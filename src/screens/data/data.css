@@ -8,7 +8,7 @@
   cursor: pointer;
   font-variant-numeric: tabular-nums;
 }
-.filter[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.filter[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
 .cases { display: grid; gap: 8px; }
 .case {
@@ -41,5 +41,5 @@
 .detail dd { margin: 0; overflow-wrap: anywhere; }
 
 .rows { display: grid; gap: 8px; }
-.rows li { padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: space-between; }
+.rows li { padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: space-between; }
 .rows .name { font-weight: 600; }

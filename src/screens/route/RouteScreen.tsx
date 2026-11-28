@@ -4,6 +4,7 @@ import type { Visit } from '../../share/report'
 import { PackError, parsePack, staleness, type RoutePack } from '../../share/routePack'
 import { memoryStore, openIndexedStore, type KeyValueStore } from '../../workspace/db'
 import { readText } from '../files'
+import { askedRoute, forgetAskedRoute } from '../requests'
 import { longDate, madeText } from './format'
 import { addPack, loadPacks, removePack, savePacks } from './packStore'
 import { PackMap } from './PackMap'
@@ -24,7 +25,8 @@ export default function RouteScreen() {
   const [ready, setReady] = useState(false)
   /** The newest drafts, for a change that comes after a wait (the share sheet). */
   const latestDrafts = useRef<Draft[]>([])
-  const [chosen, setChosen] = useState<string | null>(null)
+  const [chosen, setChosen] = useState<string | null>(askedRoute)
+  useEffect(forgetAskedRoute, [])
   const [error, setError] = useState<string | null>(null)
   const [removing, setRemoving] = useState<string | null>(null)
   const [today] = useState(() => new Date().toISOString().slice(0, 10))

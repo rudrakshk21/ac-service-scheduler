@@ -30,6 +30,9 @@ the invented sample files below, never real case data**, because the report may 
 
 The live address is in the README.
 
+The app opens on *Home*. *Plan*, *Cases*, *Import* and *Route* are in the bar at the bottom; *Set-up* is the button at
+the top right.
+
 ## 1. Install and offline (scenario W; AC-31, FR-28.1, NFR-20)
 
 | Step | Expected | Result |
@@ -62,7 +65,7 @@ Phone A has the plan (sections 1 and 2). Phone B is the technician's.
 | On A: *Plan*, pick a day, *Share and export*, *Share route pack* for one technician | The Android share sheet opens, or the file is saved to Downloads as `route-technician-01-....json` (the first test phone did the latter; CSV exports did open the share sheet): note which happened, then attach the file from Downloads | |
 | Send it to B and save it on B | | |
 | On B: open the app, *Route*, *Open a route file*, choose the file | The same ordered stops, arrival times and distances as on A | |
-| On B: switch on airplane mode and reopen the app | The route is still there, with the map | |
+| On B: switch on airplane mode and reopen the app | *Home* shows the route at the top; *Open the route* shows it, with the map | |
 | On B: tap *Open in maps* on a stop | The installed maps app opens at that place **with a pin** (labelled *Stop 1: case ...*), with one tap (FR-28.9). Works with no connection only if the maps app has the area saved offline: the app only hands over the position | |
 | Look at the file in a text editor, or ask the coordinator: does it hold a customer name or an address? | It holds none | |
 | Open a pack whose date has passed (a day later, or the phone's date set a day ahead) | A warning that the route was for an earlier date | |
@@ -95,11 +98,11 @@ Continues section 3: phone B has the route open, phone A (or a computer) has the
 
 ## 5. Layout and touch (AC-32, FR-28.2 to 28.4, FR-28.11)
 
-Portrait, then landscape, on each of *Plan*, *Data*, *Import*, *Set-up*, *Route*:
+Portrait, then landscape, on each of *Home*, *Plan*, *Cases*, *Import*, *Set-up*, *Route*:
 
 | Check | Result |
 |---|---|
-| No horizontal scroll of the page (the *Data* case list and the import preview scroll inside their own frame; the case number and status stay visible) | |
+| No horizontal scroll of the page (the case list on *Cases* and the import preview scroll inside their own frame; the case number and status stay visible) | |
 | Every button and switch is easy to hit with a thumb; nothing is too small or too close to another (48 px) | |
 | Nothing needs hover or a right click | |
 | Turn the phone while a field is half filled in *Set-up*: the entry and the screen position stay | |

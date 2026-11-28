@@ -16,7 +16,7 @@ To put it on the home screen, so that it opens full screen like an app:
 
 | Browser | What to do |
 |---|---|
-| Chrome | Menu (three dots), then **Install app** or **Add to Home screen**. A button **Install the app** also appears in the app's **Set-up** tab, under *Install on this device*. |
+| Chrome | Menu (three dots), then **Install app** or **Add to Home screen**. A button **Install the app** also appears on the app's **Set-up** screen (the button at the top right), under *Install on this device*. |
 | Samsung Internet | Menu, then **Add page to**, then **Home screen**. |
 | Firefox | Menu, then **Install**. |
 
@@ -28,8 +28,9 @@ Your coordinator sends you a **route file** for the day (a small file, with a na
 `route-technician-01-2026-11-21.json`). It can come through any app that sends files: chat, email, a shared folder.
 Save it on the phone.
 
-Open the planner, choose the **Route** tab, then **Open a route file**, and pick the file. After that the route stays on
-the phone, and opens again from the **Route** tab with no connection.
+Open the planner, choose **Route** in the bar at the bottom, then **Open a route file**, and pick the file. After that
+the route stays on the phone and works with no connection: the **Home** screen, where the app opens, shows it at the top
+with **Open the route**.
 
 ### 3. Follow the route
 
@@ -72,6 +73,14 @@ To remove a saved route, use **Remove** under *Saved on this phone*. This also r
 send the report first.
 
 ## For coordinators
+
+### Finding your way
+
+The app opens on **Home**: the next working day (its visits, and one thin line for each technician), the coming days,
+what **needs attention**, the latest reports and the number of cases in each state. Tap an entry to go where it is dealt
+with. The other screens are **Plan**, **Cases** (the imported cases), **Import** and **Route**, in a bar along the bottom
+of a phone or a side bar on a computer; **Set-up** is the button at the top right of a phone and the foot of the side
+bar. On **Plan**, the buttons **Board**, **Map**, **Share** and **Reports** jump to that part of the screen.
 
 ### Sending routes
 
@@ -175,6 +184,10 @@ a damaged one and an older report of the same case, marking cases done, the Exce
 deleting all data, and an accessibility audit (axe-core, WCAG 2.2 AA) with no findings. **They have not yet been tried on
 a real phone**: the share sheet may refuse a `.json` file as it did for the route file, in which case the app offers a
 `.txt` file and then a download.
+
+The new home screen and navigation (1.5.0) were checked in Chrome on a computer at phone and wide widths, light and
+dark, in English, Hindi and the long-text and right-to-left test languages, with an accessibility audit of every screen
+and with the server stopped. They have not yet been tried on a real phone.
 
 **Not yet checked, and worth doing before relying on it in the field:** Samsung Internet and Firefox on Android; using it
 with TalkBack; Safari on an iPhone, which this guide only mentions; sending a report from a phone to the coordinator's

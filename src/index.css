@@ -1,12 +1,39 @@
-/* Base styles. The look of the demo page is in src/demo/demo.css. */
+/*
+  The tokens every screen uses (design: docs/superpowers/specs/2026-11-28-ui-refresh-design.md).
+  Frost pages and white surfaces, a petrol rail, coolant teal for actions and for where you are. The six work-type colours
+  follow refrigerant gas cylinders and are checked for colour-vision differences and text contrast in both themes.
+*/
 :root {
   color-scheme: light dark;
-  --paper: #e9eff1;
+  --paper: #eef4f5;
   --surface: #ffffff;
-  --ink: #14232b;
-  --ink-soft: #4a5c65;
-  --line: #c9d5da;
-  --accent: #0b5ca8;
+  --surface-2: #f5f9fa;
+  --ink: #0f252d;
+  --ink-soft: #46606a;
+  --line: #d2e0e4;
+  --line-strong: #8ba6ae;
+  --accent: #0a6c7d;
+  --on-accent: #ffffff;
+  --accent-soft: #dcf0f3;
+  --rail: #0e2a33;
+  --rail-ink: #cfe4e9;
+  --rail-line: #214550;
+  --rail-hover: #16404c;
+  --ok: #187a52;
+  --warn: #8a5a00;
+  --bad: #b0285a;
+  --w0: #187a52;
+  --w1: #2468b5;
+  --w2: #b0285a;
+  --w3: #9c6900;
+  --w4: #6f46bd;
+  --w5: #00809c;
+  --on-work: #ffffff;
+  --travel: #8fa6ae;
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 18px;
+  --lift: 0 1px 2px rgba(15, 37, 45, 0.07), 0 10px 28px -18px rgba(15, 37, 45, 0.35);
   font-family: 'Bricolage Grotesque Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: 16px;
   line-height: 1.5;
@@ -15,12 +42,32 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #0f1a1f;
-    --surface: #17252c;
-    --ink: #e4edf0;
-    --ink-soft: #9fb2ba;
-    --line: #2a3b43;
-    --accent: #6db3f2;
+    --paper: #0a161b;
+    --surface: #11232a;
+    --surface-2: #162c34;
+    --ink: #e6f1f3;
+    --ink-soft: #a0b9c1;
+    --line: #23414a;
+    --line-strong: #53757f;
+    --accent: #62c9da;
+    --on-accent: #05222a;
+    --accent-soft: #12363f;
+    --rail: #06141a;
+    --rail-ink: #b9d3d9;
+    --rail-line: #1b3a44;
+    --rail-hover: #10303a;
+    --ok: #3fbf86;
+    --warn: #d9a03a;
+    --bad: #ee7a9d;
+    --w0: #2fa673;
+    --w1: #4a8ad8;
+    --w2: #d85a82;
+    --w3: #bd861c;
+    --w4: #9173d9;
+    --w5: #14a0a8;
+    --on-work: #08141a;
+    --travel: #5f7a83;
+    --lift: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 30px -18px rgba(0, 0, 0, 0.7);
   }
 }
 
@@ -42,10 +89,20 @@ body {
 }
 
 h1,
+h2,
+h3,
 p,
 ul,
-ol {
+ol,
+figure {
   margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.012em;
+  text-wrap: balance;
 }
 
 ul,
@@ -55,9 +112,15 @@ ol {
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
   color: inherit;
+}
+
+a {
+  color: var(--accent);
 }
 
 :focus-visible {

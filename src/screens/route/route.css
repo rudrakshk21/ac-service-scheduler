@@ -7,7 +7,7 @@
   align-items: start;
   padding: 12px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-m);
   background: var(--surface);
 }
 .route-no {
@@ -16,8 +16,8 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--accent);
+  color: var(--on-accent);
   font-weight: 700;
 }
 .route-body { min-width: 0; display: grid; gap: 2px; }
@@ -45,6 +45,9 @@
 @media print {
   body * { visibility: hidden; }
   .print-area, .print-area * { visibility: visible; }
+  /* What is merely hidden still takes room, which put empty pages after the sheet. */
+  body:has(.print-area) *:not(.print-area, .print-area *, :has(.print-area)) { display: none !important; }
+  body:has(.print-area) :has(.print-area) { min-height: 0 !important; margin: 0 !important; padding: 0 !important; }
   .print-area { position: absolute; inset: 0 auto auto 0; width: 100%; padding: 0; }
   .print-area, .print-area * { color: #000 !important; background: #fff !important; border-color: #888 !important; box-shadow: none !important; }
   .print-area .route-no { border: 2px solid #000; }
@@ -54,13 +57,13 @@
 
 /* Reporting a visit (the Route tab only; nothing of it is printed) */
 .stop-report { display: grid; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
-.status-btn[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+.status-btn[aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .stop-report textarea {
   width: 100%;
   min-height: 96px;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-s);
   background: var(--paper);
   color: var(--ink);
   font: inherit;
