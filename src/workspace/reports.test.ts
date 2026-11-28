@@ -149,3 +149,17 @@ describe('reports in a saved or restored workspace', () => {
     expect(readWorkspace({ ...emptyWorkspace(), reports: [good, 5] }).reports).toHaveLength(1)
   })
 })
+
+describe('markReportedDone goes by the latest report of a case', () => {
+  const cases = [{ caseId: 'A1', state: 'active', overrides: {}, firstImported: D, lastImported: D } as StoredCase]
+  const notDone: Visit = { caseId: 'A1', status: 'not_done' }
+  const start: Workspace = { ...emptyWorkspace(), cases }
+  it('does not mark a case that a later day says was not done', () => {
+    const w = mergeReports(start, [file('Asha', '2026-11-23', T1, [done('A1')]), file('Asha', '2026-11-24', '2026-11-24T10:00:00.000Z', [notDone])]).workspace
+    expect(markReportedDone(w).marked).toBe(0)
+  })
+  it('marks a case that a later day says was done, whatever order the reports are kept in', () => {
+    const w = mergeReports(start, [file('Asha', '2026-11-24', '2026-11-24T10:00:00.000Z', [done('A1')]), file('Asha', '2026-11-23', T1, [notDone])]).workspace
+    expect(markReportedDone(w).marked).toBe(1)
+  })
+})

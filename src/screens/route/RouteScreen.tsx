@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { t, tn } from '../../i18n'
 import type { Visit } from '../../share/report'
 import { PackError, parsePack, staleness, type RoutePack } from '../../share/routePack'
@@ -20,6 +20,10 @@ export default function RouteScreen() {
   const [storageNote, setStorageNote] = useState<string | null>(null)
   const [packs, setPacks] = useState<RoutePack[]>([])
   const [drafts, setDrafts] = useState<Draft[]>([])
+  /** What was saved has been read. Until then a file is not opened: it would be saved over the routes not yet read. */
+  const [ready, setReady] = useState(false)
+  /** The newest drafts, for a change that comes after a wait (the share sheet). */
+  const latestDrafts = useRef<Draft[]>([])
   const [chosen, setChosen] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [removing, setRemoving] = useState<string | null>(null)
@@ -31,13 +35,16 @@ export default function RouteScreen() {
       (s) => {
         if (!live) return
         setStore(s)
-        void loadPacks(s).then((list) => { if (live) setPacks(list) }, () => undefined)
-        void loadDrafts(s).then((list) => { if (live) setDrafts(list) }, () => undefined)
+        void Promise.all([
+          loadPacks(s).then((list) => { if (live) setPacks(list) }, () => undefined),
+          loadDrafts(s).then((list) => { if (live) { latestDrafts.current = list; setDrafts(list) } }, () => undefined),
+        ]).then(() => { if (live) setReady(true) })
       },
       () => {
         if (!live) return
         setStore(memoryStore())
         setStorageNote(t('route.storage.none'))
+        setReady(true)
       },
     )
     return () => { live = false }
@@ -51,7 +58,9 @@ export default function RouteScreen() {
   }
 
   /** What the technician enters is kept on the phone at once, so closing the app or losing the signal loses nothing. */
-  const keepDrafts = (next: Draft[]): void => {
+  const keepDrafts = (change: (list: Draft[]) => Draft[]): void => {
+    const next = change(latestDrafts.current)
+    latestDrafts.current = next
     setDrafts(next)
     if (store !== null) void saveDrafts(store, next).catch(() => setStorageNote(t('route.storage.saveFailed')))
   }
@@ -60,7 +69,7 @@ export default function RouteScreen() {
   /** A route removed from the phone takes what was entered for it along, so no remarks are left behind with no way to delete them. */
   const removeRoute = (technician: string, date: string): void => {
     keep(removePack(packs, technician, date))
-    if (drafts.some((d) => d.technician === technician && d.date === date)) keepDrafts(dropDraft(drafts, technician, date))
+    if (drafts.some((d) => d.technician === technician && d.date === date)) keepDrafts((list) => dropDraft(list, technician, date))
     setRemoving(null)
   }
   const removingHasReport = removing !== null && drafts.some((d) => keyOf(d) === removing)
@@ -89,7 +98,7 @@ export default function RouteScreen() {
       <div className="row">
         <label className="btn btn-primary" style={{ cursor: 'pointer' }}>
           {t('route.open')}
-          <input type="file" accept=".json,application/json,.txt,text/plain" className="visually-hidden" onChange={(e) => { void open(e.target.files?.[0]); e.target.value = '' }} />
+          <input type="file" disabled={!ready} accept=".json,application/json,.txt,text/plain" className="visually-hidden" onChange={(e) => { void open(e.target.files?.[0]); e.target.value = '' }} />
         </label>
       </div>
 
@@ -116,11 +125,11 @@ export default function RouteScreen() {
             pack={pack}
             reports={{
               visits,
-              onChange: (visit: Visit) => keepDrafts(reportVisit(drafts, pack.technician, pack.date, visit)),
-              onForget: (caseId: string) => keepDrafts(forgetVisit(drafts, pack.technician, pack.date, caseId)),
+              onChange: (visit: Visit) => keepDrafts((list) => reportVisit(list, pack.technician, pack.date, visit)),
+              onForget: (caseId: string) => keepDrafts((list) => forgetVisit(list, pack.technician, pack.date, caseId)),
             }}
           />
-          <SendReport pack={pack} visits={visits} sentAt={sentAt(drafts, pack.technician, pack.date)} onSent={(at) => keepDrafts(markSent(drafts, pack.technician, pack.date, at))} />
+          <SendReport pack={pack} visits={visits} sentAt={sentAt(drafts, pack.technician, pack.date)} onSent={(at) => keepDrafts((list) => markSent(list, pack.technician, pack.date, at))} />
         </>
       )}
 

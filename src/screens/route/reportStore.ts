@@ -1,4 +1,4 @@
-import { cleanVisit, readVisits, type Visit } from '../../share/report'
+import { draftVisit, readVisits, type Visit } from '../../share/report'
 import type { KeyValueStore } from '../../workspace/db'
 
 /** What a technician has entered for one route, kept on the phone until it is sent (and after, in case it is sent again). */
@@ -31,7 +31,7 @@ export function sentAt(list: Draft[], technician: string, date: string): string 
 
 /** The list with a visit entered (or entered again) for a route. The touched route moves to the front; at most 20 are kept. */
 export function reportVisit(list: Draft[], technician: string, date: string, visit: Visit): Draft[] {
-  const clean = cleanVisit(visit)
+  const clean = draftVisit(visit)
   const old = list.find((d) => same(d, technician, date))
   const known = old?.visits ?? []
   const visits = known.some((x) => x.caseId === clean.caseId) ? known.map((x) => (x.caseId === clean.caseId ? clean : x)) : [...known, clean]

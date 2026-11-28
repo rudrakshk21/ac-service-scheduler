@@ -60,9 +60,12 @@ export function ReportsPanel({ workspace, update, input, result, day }: Props) {
     }
     // The files are merged in the order of their times, so the result does not depend on the order they were read in.
     good.sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt))
-    const merged = mergeReports(workspace, good)
-    update(() => merged.workspace)
-    setMessage(t('reports.read', { files: tn('reports.files', good.length), added: formatNumber(merged.counts.added), updated: formatNumber(merged.counts.updated), unchanged: formatNumber(merged.counts.unchanged), older: formatNumber(merged.counts.older) }))
+    // Merged into the workspace as it is now, not as it was when the files were chosen: reading them takes a moment.
+    update((current) => {
+      const merged = mergeReports(current, good)
+      setMessage(t('reports.read', { files: tn('reports.files', good.length), added: formatNumber(merged.counts.added), updated: formatNumber(merged.counts.updated), unchanged: formatNumber(merged.counts.unchanged), older: formatNumber(merged.counts.older) }))
+      return merged.workspace
+    })
   }
 
   const markDone = (): void => {

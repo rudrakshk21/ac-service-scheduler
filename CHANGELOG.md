@@ -3,6 +3,23 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow
 [Semantic Versioning](https://semver.org). Each pull request that changes what a user sees adds a line here.
 
+## [1.4.1] - 2026-11-28
+
+### Fixed
+
+Found by a review of everything since 1.0.0.
+
+- **A technician could not type a space or a new line in Remarks** (since 1.1.0): each keystroke was trimmed. The phone
+  now keeps the text as typed; it is trimmed when the report file is made.
+- **Mark reported done as done** goes by the latest report of a case: an earlier "Done" no longer outweighs a later "Not
+  done" or "Partly done".
+- Opening report files merges them into the data as it is when they have been read, so two batches opened one after the
+  other, or a change made meanwhile, are not overwritten.
+- The Route tab accepts a file only once the saved routes have been read, so an early one cannot be saved over them.
+- On a **zoomed map**, tapping a marker works again (a drag starts only when the pointer moves). The map frame can now be
+  selected with the keyboard, so plus, minus, the arrow keys and 0 work.
+- Delete all my data also clears the notice about what the retention period removed.
+
 ## [1.4.0] - 2026-11-28
 
 ### Added

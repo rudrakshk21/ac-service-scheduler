@@ -41,7 +41,7 @@ async function deleteSavedRoutes(): Promise<void> {
 }
 
 export function DataSection() {
-  const { workspace, update, status } = useWorkspace()
+  const { workspace, update, status, dismissRemoved } = useWorkspace()
   const { canInstall } = usePwa()
   const [message, setMessage] = useState<{ text: string; bad: boolean } | null>(null)
   const [pending, setPending] = useState<Pending>(null)
@@ -202,7 +202,7 @@ export function DataSection() {
         <p className="muted small">{t('setup.data.delete.help')}</p>
         {pending?.kind === 'delete' ? (
           <div className="row">
-            <button type="button" className="btn danger" onClick={() => { update(() => emptyWorkspace()); void deleteSavedRoutes(); setPending(null); say(t('setup.data.msg.deleted')) }}>{t('setup.data.delete.yes')}</button>
+            <button type="button" className="btn danger" onClick={() => { update(() => emptyWorkspace()); dismissRemoved(); void deleteSavedRoutes(); setPending(null); say(t('setup.data.msg.deleted')) }}>{t('setup.data.delete.yes')}</button>
             <button type="button" className="btn" onClick={() => setPending(null)}>{t('setup.data.delete.keep')}</button>
           </div>
         ) : (
