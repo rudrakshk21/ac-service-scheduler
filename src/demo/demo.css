@@ -1,14 +1,6 @@
 /* The dispatch board. Work-type colours follow refrigerant gas cylinders: green, blue, rose. */
 .page {
-  --w0: #1e7f57;
-  --w1: #2468b5;
-  --w2: #b8325a;
-  --w3: #8f5b00;
-  --w4: #6b4bb0;
-  --w5: #0b7a80;
-  --on-work: #ffffff;
-  --travel: #8da0a8;
-  --flash: rgba(11, 92, 168, 0.16);
+  --flash: rgba(10, 108, 125, 0.16);
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
@@ -17,15 +9,7 @@
 
 @media (prefers-color-scheme: dark) {
   .page {
-    --w0: #3fbf86;
-    --w1: #5b9be6;
-    --w2: #ee6f95;
-    --w3: #d9a03a;
-    --w4: #a58bea;
-    --w5: #3dbdc4;
-    --on-work: #0b1519;
-    --travel: #6f838c;
-    --flash: rgba(109, 179, 242, 0.2);
+    --flash: rgba(98, 201, 218, 0.2);
   }
 }
 
@@ -90,7 +74,7 @@
   min-height: 64px;
   padding: 8px 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-s);
   background: var(--surface);
   text-align: start;
   cursor: pointer;
@@ -102,15 +86,14 @@
 .day-count { margin-top: 2px; font-size: 0.8125rem; color: var(--ink-soft); line-height: 1.2; }
 
 .day[aria-pressed='true'] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .day[aria-pressed='true'] .day-date,
 .day[aria-pressed='true'] .day-count {
-  color: var(--paper);
-  opacity: 0.85;
+  color: var(--on-accent);
 }
 
 /* Legend and change line */
@@ -167,7 +150,7 @@
   gap: 8px;
   padding: 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-s);
   background: var(--surface);
 }
 
@@ -339,3 +322,30 @@
   .stops, .lane-map { grid-column: 1 / -1; }
   .lane-head { flex-direction: column; align-items: flex-start; gap: 0; }
 }
+
+/* Jump buttons of the plan: they stay at the top while it scrolls, and each part stops below them. */
+.plan-jumps {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  gap: 6px;
+  margin: 0 -16px 14px;
+  padding: 8px 16px;
+  overflow-x: auto;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.plan-jump {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.plan-jump:hover { border-color: var(--accent); }
+#plan-board, #day-map, #plan-share, #plan-reports { scroll-margin-top: 76px; }

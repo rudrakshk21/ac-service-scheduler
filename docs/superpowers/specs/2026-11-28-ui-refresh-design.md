@@ -99,3 +99,20 @@ security-policy violations; offline after one visit; size budget; the route shee
 
 A person opening the app sees where things stand and what to do next, reaches any screen in one tap, and the app looks like one
 product. Nothing about the planning, the data or the files changes.
+
+## 7. As built (2026-11-28)
+
+Differences from the design above, and what the checks found.
+
+- **Header mark.** The same three lanes as the app's icon, not a new drawing, so that the installed icon, the browser tab and the
+  header are one identity. The icon's ground moved to the rail's petrol (`#0e2a33`).
+- **Home.** The backup banner is not repeated there (it is in the attention list). On a narrow screen a button at the top brings
+  the attention list into reach. "Nothing needs your attention" waits until the plan has been worked out. A device that holds
+  only a route file has the centre's first steps folded away.
+- **Shortcuts** from Home (a day, a case state, a saved route, the demo) are passed to the next screen once, in memory
+  (`screens/requests.ts`); nothing new is stored.
+- **Print.** Checked by printing to PDF: the sheet had empty pages after it, in 1.4.1 too (hidden boxes still took room). Fixed.
+- **Checks.** Accessibility audit on all six screens with no findings, no sideways scroll, targets at least 44 px, no
+  security-policy violations, offline after one visit, 300 technicians on Home (twelve lanes, about 300 page elements), first
+  download within the budget.
+- **Not checked:** a real phone, a screen reader.

@@ -14,6 +14,8 @@ either. A technician can open their day's route on a phone with no signal.
   `technicians.csv`, `places.csv`.
 - **Plans the work.** Skills, working hours, leave, holidays, priorities and due dates are all settings of your centre.
   Every choice comes with a reason. Switch a technician off in Set-up and the plan is made again in seconds.
+- **Says where things stand.** The home screen draws the next working day, lists what needs attention and leads to the
+  place where each thing is dealt with. On a technician's phone it shows the route first.
 - **Gets the plan out.** Print a route sheet, send a technician their **route pack** (one small file per technician
   per day), or export everything to Excel or CSV. A technician opens the pack on their own phone, offline, with a link
   to each stop in their maps app.
@@ -30,8 +32,8 @@ either. A technician can open their day's route on a phone with no signal.
 
 ## Using it
 
-1. **Set-up** (the `Set-up` tab): name your centre, add work types and skills, and put the base in the middle of your
-   cases. The defaults are a working starting point.
+1. **Set-up** (the button at the top on a phone, the foot of the side bar on a computer): name your centre, add work
+   types and skills, and put the base in the middle of your cases. The defaults are a working starting point.
 2. **Import** technicians, then cases, from your files. Personal columns (customer name, address) are left unmapped
    unless you choose to bring them in; the plan does not need them.
 3. **Plan** shows the schedule per day with a reason for each choice, what could not be planned and why, and the map.

@@ -3,6 +3,29 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow
 [Semantic Versioning](https://semver.org). Each pull request that changes what a user sees adds a line here.
 
+## [1.5.0] - 2026-11-28
+
+### Added
+
+- **A home screen.** The app now opens on *Home*: the next working day with its number of visits and one thin line for
+  each technician (up to twelve, with a link to the rest), the coming days, what needs attention (cases not planned,
+  cases to check, cases without a place, visits reported not done, cases reported done and not yet marked, a backup due,
+  cases on hold, technicians switched off), how the latest reports went, and the number of cases in each state. Each
+  entry leads to the place where it is dealt with. A phone that holds a route file shows that route first, and a new
+  centre is shown its three first steps.
+- **Jump buttons on Plan** (Board, Map, Share, Reports) that stay in reach while scrolling.
+
+### Changed
+
+- **New navigation.** Icons with words: *Home, Plan, Cases, Import, Route* in a bar along the bottom of a phone, with
+  *Set-up* as the button at the top; a side bar on wide screens. **Data is now called Cases.** Old links keep working.
+- **One look on every screen:** new colours (the work-type colours checked for colour-vision differences, light and
+  dark), clearer buttons and selected states, and the same mark in the header as on the app's icon.
+
+### Fixed
+
+- Printing a route sheet no longer adds empty pages after it.
+
 ## [1.4.1] - 2026-11-28
 
 ### Fixed

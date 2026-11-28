@@ -75,7 +75,7 @@ export function ReportsPanel({ workspace, update, input, result, day }: Props) {
   }
 
   return (
-    <section className="share-panel stack-tight" aria-label={t('reports.title')}>
+    <section id="plan-reports" tabIndex={-1} className="share-panel stack-tight" aria-label={t('reports.title')}>
       <h2 className="step-heading">{t('reports.title')}</h2>
       <p className="muted small">{t('reports.help')}</p>
 

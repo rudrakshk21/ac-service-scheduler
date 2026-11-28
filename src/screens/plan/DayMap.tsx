@@ -21,7 +21,7 @@ export function DayMap({ input, result, day, chosen, onChoose }: Props) {
   const label = dayLabel(day)
   const name = `${label.weekday} ${label.date}`
   return (
-    <section id="day-map" className="stack-tight" aria-label={t('map.day.aria')} style={{ marginTop: 24 }}>
+    <section id="day-map" tabIndex={-1} className="stack-tight" aria-label={t('map.day.aria')} style={{ marginTop: 24 }}>
       <h2 className="step-heading">{t('map.day.heading', { day: name })}</h2>
       <Suspense fallback={<p className="muted">{t('map.loading')}</p>}>
         <MapCanvas data={data} title={name} chosen={chosen} onChoose={onChoose} />

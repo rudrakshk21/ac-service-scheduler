@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-INK = (20, 35, 43, 255)  # #14232b
+INK = (14, 42, 51, 255)  # #0e2a33
 BARS = [  # x, y, width, height on a 64 x 64 grid, colour
     (10, 14, 30, 9, (63, 191, 134, 255)),   # green  #3fbf86
     (26, 28, 28, 9, (91, 155, 230, 255)),   # blue   #5b9be6

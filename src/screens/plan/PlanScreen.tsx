@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Board } from '../../demo/Board'
 import { changeText } from '../../demo/changeText'
 import { daysWithVisits, summarise } from '../../demo/viewModel'
@@ -7,7 +7,9 @@ import { useWorkspace } from '../../workspace/useWorkspace'
 import { setBase, toggleTechnician } from '../setup/setupActions'
 import { baseAdvice, nothingPlannedHint, prepare, sizeNotice, TESTED_SIZE } from './planData'
 import { DayMap } from './DayMap'
+import { askedDay, askedDemo, forgetAskedDay, forgetAskedDemo } from '../requests'
 import { findTechnicians, SEARCH_FROM } from './find'
+import { PlanJumps } from './PlanJumps'
 import { FindTechnician } from './FindTechnician'
 import { ReportsPanel } from './ReportsPanel'
 import { ShareBar } from './ShareBar'
@@ -21,8 +23,12 @@ const hours = (n: number): string => formatNumber(n, { minimumFractionDigits: 0,
 export default function PlanScreen() {
   const { workspace, update } = useWorkspace()
   const [today] = useState(() => new Date().toISOString().slice(0, 10))
-  const [demo, setDemo] = useState(false)
-  const [picked, setPicked] = useState<number | null>(null)
+  const [demo, setDemo] = useState(askedDemo)
+  const [picked, setPicked] = useState<number | null>(askedDay)
+  useEffect(() => {
+    forgetAskedDay()
+    forgetAskedDemo()
+  }, [])
   const [query, setQuery] = useState('')
   const [mapChoice, setMapChoice] = useState<string | null>(null)
   const note = useRef<SwitchNote | null>(null)
@@ -149,6 +155,8 @@ export default function PlanScreen() {
 
       {input !== null && result !== null && day !== undefined && (
         <>
+          <PlanJumps />
+
           <div className="days" role="group" aria-label={t('plan.chooseDay')}>
             {days.map((d) => (
               <button key={d.day} type="button" className="day" aria-pressed={d.day === day} onClick={() => setPicked(d.day)}>
@@ -179,7 +187,9 @@ export default function PlanScreen() {
             />
           )}
 
-          <Board input={input} result={result} day={day} change={change} busy={busy} onToggle={onToggle} visible={visible} onShowOnMap={showOnMap} />
+          <div id="plan-board" tabIndex={-1}>
+            <Board input={input} result={result} day={day} change={change} busy={busy} onToggle={onToggle} visible={visible} onShowOnMap={showOnMap} />
+          </div>
 
           <DayMap input={input} result={result} day={day} chosen={mapChoice} onChoose={setMapChoice} />
 

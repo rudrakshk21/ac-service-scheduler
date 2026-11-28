@@ -48,7 +48,7 @@
   width: 100%;
   height: auto;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-m);
   background: var(--surface);
   touch-action: pan-y;
 }

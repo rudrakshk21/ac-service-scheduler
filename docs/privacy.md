@@ -84,7 +84,7 @@ name, address) are **left unmapped until you choose** to bring them in, and are 
 | Field | Stored in the browser | Shown in the app | In exports, route sheets, route packs |
 |---|---|---|---|
 | Customer name | Only if you map it | No screen shows it | No |
-| Address, notes, other reference | Only if you map them | On the Data tab, for you | No |
+| Address, notes, other reference | Only if you map them | On the Cases screen, for you | No |
 | Case number, work type, place, coordinates, status, dates | Yes | Yes | Yes (the plan's tables use the ones the plan needs) |
 
 A **route pack** is a small file with exactly these fields: centre name, technician, date, when it was made, the day it
