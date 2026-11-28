@@ -1,22 +1,30 @@
 import { useCallback, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { formatNumber, t, tn } from '../i18n'
 import { declutter } from './declutter'
-import type { MapData, MapLayer, MapStop } from './layers'
+import type { MapData } from './layers'
 import { fitProjection, fullView, MAX_ZOOM, panView, scaleBar, zoomOf, zoomView, type View } from './project'
+import { allPlaces, legCurve, placeGroups, routeLegs, travelOrder, visitText, type Node } from './route'
 import './map.css'
 
 const W = 720
 const H = 480
-const PAD = 44
+const PAD = 52
 const CANVAS = { w: W, h: H }
-/** Markers nearer than this many screen pixels overlap (a marker is 38 px across with its ring). */
-const MARKER_SPACING = 40
-/** Half a marker in screen pixels: a moved marker is kept this far inside the frame. */
-const MARKER_RADIUS = 19
+/** The choice that shows every place of the day at once, without routes. */
+const ALL = '*all'
+/** Markers nearer than this many screen pixels overlap (a marker is about 38 px high with its ring). */
+const MARKER_SPACING = 46
+/** A route has few markers, so they are kept further apart: the arrow between two neighbours has room to be seen. */
+const ROUTE_SPACING = 64
+/** Half the widest and half the tallest marker in screen pixels: a moved marker is kept this far inside the frame. */
+const HALF_WIDE = 34
+const HALF_HIGH = 19
 /** A marker moved less than this many screen pixels is not marked as moved. */
-const MOVED = 2
+const MOVED = 6
+/** At most this many stops are named when a place of the overview is chosen. */
+const NAMED = 12
 
-/** Where a stop's marker is drawn, and where the stop really is. */
+/** Where a marker is drawn, and where its place really is, in frame units. */
 interface Placed {
   x: number
   y: number
@@ -45,41 +53,63 @@ function useWidth(): [number, (el: Element | null) => (() => void) | undefined] 
 }
 
 /**
- * A map drawn from the coordinates alone (FR-18.3): the base, the stops of each technician numbered in order with a
- * label that tells the technicians apart, a line for each route, a scale bar, zoom and pan. It needs no network.
- * Sizes are in screen pixels, so a marker is as easy to tap on a phone as on a large screen.
+ * A map drawn from the coordinates alone (FR-18.3), with no network. It shows **one route at a time**: one marker for each
+ * place with the numbers of the stops made there, and an arrow from each place to the next in the order travelled, so the way
+ * can be followed. Where a day has several routes, a list chooses between them; "all technicians" shows every place once with
+ * its number of stops, and no lines. Sizes are in screen pixels, so a marker is as easy to tap on a phone as on a large screen.
  */
 export default function MapCanvas({ data, title }: { data: MapData; title: string }) {
-  const points = useMemo(() => [...(data.base === null ? [] : [data.base]), ...data.layers.flatMap((l) => l.path)], [data])
-  const projection = useMemo(() => fitProjection(points, W, H, PAD), [points])
-  const [view, setView] = useState<View>(() => fullView(W, H))
-  const [picked, setPicked] = useState<{ key: string; visit: number } | null>(null)
+  const [choice, setChoice] = useState<string | null>(null)
+  const many = data.layers.length > 1
+  // The first route is shown until one is chosen; a choice that is no longer there (another day) falls back to it.
+  const focus = choice === ALL && many ? ALL : (data.layers.find((l) => l.key === choice) ?? data.layers[0])?.key
+  const layer = data.layers.find((l) => l.key === focus)
+  /** What is on the map; the zoom and the chosen marker belong to it and start afresh when it changes. */
+  const shown = `${title}|${focus}`
+
+  const [viewed, setViewed] = useState<{ shown: string; view: View }>(() => ({ shown: '', view: fullView(W, H) }))
+  const view = viewed.shown === shown ? viewed.view : fullView(W, H)
+  const setView = (change: (v: View) => View): void => setViewed((old) => ({ shown, view: change(old.shown === shown ? old.view : fullView(W, H)) }))
+  const [picked, setPicked] = useState<{ shown: string; key: string } | null>(null)
+  const pickedKey = picked?.shown === shown ? picked.key : null
   const drag = useRef<{ x: number; y: number } | null>(null)
   const [width, measure] = useWidth()
 
+  const groups = useMemo(() => (layer === undefined ? [] : placeGroups(layer.stops)), [layer])
+  const legs = useMemo(() => (layer === undefined ? [] : routeLegs(layer, data.base)), [layer, data.base])
+  const places = useMemo(() => (layer === undefined ? allPlaces(data.layers) : []), [layer, data.layers])
+  /** The base is drawn in the overview, and with a route that starts or ends there. */
+  const showBase = data.base !== null && (layer === undefined || legs.some((l) => l.from.key === 'base' || l.to.key === 'base'))
+  // The map is fitted to what is shown, so one technician's route fills the frame.
+  const projection = useMemo(() => {
+    const points = layer === undefined ? [...places, ...(data.base === null ? [] : [data.base])] : [...layer.path, ...layer.stops]
+    return fitProjection(points, W, H, PAD)
+  }, [layer, places, data.base])
+
   const zoom = zoomOf(view, CANVAS)
+  /** Screen pixels for one frame unit. */
+  const scale = (width > 0 ? width : W) / view.w
   /** Frame units for a length in screen pixels. */
-  const px = (n: number): number => n / ((width > 0 ? width : W) / view.w)
+  const px = (n: number): number => n / scale
   const at = (p: { lat: number; lon: number }) => projection.project(p)
 
-  // Stops at one place (or close together) would be drawn on top of each other; their markers are moved apart in screen
-  // pixels, so zooming in, which spreads the places, moves them back. The route lines still go to the true places.
+  // Places close together would have markers on top of each other; those are moved apart in screen pixels, so zooming in,
+  // which spreads the places, moves them back.
   const placed = useMemo(() => {
-    const scale = (width > 0 ? width : W) / view.w
-    const stops = data.layers.flatMap((l) => l.stops.map((s) => ({ key: `${l.key}-${s.visit}`, s })))
-    const home = stops.map(({ s }) => {
-      const p = projection.project(s)
+    const items = [...(showBase && data.base !== null ? [{ key: 'base', ...data.base }] : []), ...groups, ...places]
+    const home = items.map((i) => {
+      const p = projection.project(i)
       return { x: p.x * scale, y: p.y * scale }
     })
-    // A moved marker is kept a marker's radius inside the frame, and the spreading takes that into account.
-    const apart = declutter(home, MARKER_SPACING, 3 * MARKER_SPACING, { x0: MARKER_RADIUS, y0: MARKER_RADIUS, x1: W * scale - MARKER_RADIUS, y1: H * scale - MARKER_RADIUS })
-    const out = new Map<string, Placed>()
-    stops.forEach(({ key }, i) => {
-      out.set(key, { x: apart[i].x / scale, y: apart[i].y / scale, trueX: home[i].x / scale, trueY: home[i].y / scale, moved: Math.hypot(apart[i].x - home[i].x, apart[i].y - home[i].y) > MOVED })
-    })
-    return out
-  }, [data, projection, view.w, width])
-  const line = (ps: { lat: number; lon: number }[]): string => ps.map((p) => `${at(p).x.toFixed(1)},${at(p).y.toFixed(1)}`).join(' ')
+    const spacing = layer === undefined ? MARKER_SPACING : ROUTE_SPACING
+    const apart = declutter(home, spacing, 3 * spacing, { x0: HALF_WIDE, y0: HALF_HIGH, x1: W * scale - HALF_WIDE, y1: H * scale - HALF_HIGH })
+    return new Map<string, Placed>(items.map((item, i) => [item.key, {
+      x: apart[i].x / scale, y: apart[i].y / scale, trueX: home[i].x / scale, trueY: home[i].y / scale,
+      moved: Math.hypot(apart[i].x - home[i].x, apart[i].y - home[i].y) > MOVED,
+    }]))
+  }, [showBase, data.base, layer, groups, places, projection, scale])
+  const where = (n: Node): { x: number; y: number } => placed.get(n.key) ?? at(n)
+  const base = showBase ? placed.get('base') : undefined
 
   const zoomBy = (factor: number): void => setView((v) => zoomView(v, CANVAS, factor))
   const onPointerDown = (e: PointerEvent<SVGSVGElement>): void => {
@@ -101,7 +131,7 @@ export default function MapCanvas({ data, title }: { data: MapData; title: strin
     if (e.target !== e.currentTarget) return
     if (e.key === '+' || e.key === '=') zoomBy(1.5)
     else if (e.key === '-') zoomBy(1 / 1.5)
-    else if (e.key === '0') setView(fullView(W, H))
+    else if (e.key === '0') setView(() => fullView(W, H))
     else if (e.key === 'ArrowLeft') setView((v) => panView(v, CANVAS, -step, 0))
     else if (e.key === 'ArrowRight') setView((v) => panView(v, CANVAS, step, 0))
     else if (e.key === 'ArrowUp') setView((v) => panView(v, CANVAS, 0, -step))
@@ -110,118 +140,154 @@ export default function MapCanvas({ data, title }: { data: MapData; title: strin
     e.preventDefault()
   }
 
-  if (data.layers.length === 0) return <p className="muted">{t('map.none')}</p>
+  if (data.layers.length === 0 || focus === undefined) return <p className="muted">{t('map.none')}</p>
 
   const bar = scaleBar(projection.kmPerPx, view.w / 5)
-  const pickedLayer = picked === null ? undefined : data.layers.find((l) => l.key === picked.key)
-  const pickedStop = pickedLayer?.stops.find((s) => s.visit === picked?.visit)
+  const colour = layer === undefined ? 'map-all' : `map-c${layer.colour}`
 
-  const stopMarker = (layer: MapLayer, s: MapStop) => {
-    const { x, y } = placed.get(`${layer.key}-${s.visit}`) ?? at(s)
-    const on = picked?.key === layer.key && picked.visit === s.visit
-    const choose = (): void => setPicked(on ? null : { key: layer.key, visit: s.visit })
+  /** The next or the previous route, going round. */
+  const turn = (by: 1 | -1): void => {
+    const i = data.layers.findIndex((l) => l.key === focus)
+    const n = data.layers.length
+    setChoice(data.layers[i < 0 ? (by === 1 ? 0 : n - 1) : (i + by + n) % n].key)
+  }
+
+  const marker = (key: string, text: string, label: string) => {
+    const p = placed.get(key)
+    if (p === undefined) return null
+    const on = pickedKey === key
+    const wide = Math.max(30, 16 + 7.4 * Array.from(text).length)
+    const choose = (): void => setPicked(on ? null : { shown, key })
     return (
       <g
-        key={`${layer.key}-${s.visit}`}
-        className={`map-stop map-c${layer.colour}`}
-        transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}
+        key={key}
+        className={`map-stop ${colour}`}
+        transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`}
         role="button"
         tabIndex={0}
         aria-pressed={on}
-        aria-label={t('map.stop.aria', { mark: `${layer.label}${s.visit}`, name: layer.name, visit: s.visit, case: s.caseId, time: s.arrival, place: s.place })}
+        aria-label={label}
         onClick={choose}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose() } }}
       >
-        <circle className="hit" r={px(24)} />
-        <circle className="ring" r={px(19)} strokeWidth={px(3)} />
-        <circle className="dot" r={px(15)} strokeWidth={px(2)} />
-        <text fontSize={px(12)}>{layer.label}{s.visit}</text>
+        <rect className="hit" x={-px(wide / 2 + 5)} y={-px(24)} width={px(wide + 10)} height={px(48)} />
+        <rect className="ring" x={-px(wide / 2 + 4)} y={-px(19)} width={px(wide + 8)} height={px(38)} rx={px(19)} strokeWidth={px(3)} />
+        <rect className="dot" x={-px(wide / 2)} y={-px(15)} width={px(wide)} height={px(30)} rx={px(15)} strokeWidth={px(2)} />
+        <text fontSize={px(12)}>{text}</text>
       </g>
     )
   }
 
+  const arrows = legs.map((leg, i) => {
+    const a = where(leg.from)
+    const b = where(leg.to)
+    const length = Math.hypot(b.x - a.x, b.y - a.y)
+    // Bent at least enough for the arrow head to be seen beside the markers; a repeated trip is bent further.
+    const bend = Math.max(px(18), Math.min(px(44), length * 0.2)) * (1 + 0.9 * leg.repeat)
+    return { i, dashed: leg.dashed, curve: legCurve(a, b, bend, px(18)) }
+  })
+
+  const detail = (() => {
+    const group = groups.find((g) => g.key === pickedKey)
+    if (group !== undefined) {
+      return t('map.detail.place', { place: group.place, stops: group.stops.map((s) => t('map.visit', { visit: s.visit, case: s.caseId, time: s.arrival })).join('; ') })
+    }
+    const place = places.find((p) => p.key === pickedKey)
+    if (place !== undefined) {
+      const named = place.entries.slice(0, NAMED).map((e) => t('map.who', { name: e.name, visit: e.stop.visit, time: e.stop.arrival })).join('; ')
+      const more = place.entries.length > NAMED ? `; ${t('map.who.more', { count: formatNumber(place.entries.length - NAMED) })}` : ''
+      return t('map.detail.all', { place: place.place, who: `${named}${more}` })
+    }
+    return layer === undefined ? t('map.hint.all') : t('map.hint')
+  })()
+
+  /** The order of travel in words, with where the day starts and ends when that is known. */
+  const order = layer === undefined ? '' : (() => {
+    const hasEnds = layer.path.length === layer.stops.length + 2
+    const end = (key: string | undefined): string[] => (key === 'base' ? [t('map.base')] : key === 'start' || key === 'end' ? [t(key === 'start' ? 'map.start' : 'map.end')] : [])
+    const stops = travelOrder(layer.stops).map((r) => `${visitText(r.visits)} ${r.place}`)
+    return [...(hasEnds ? end(legs[0]?.from.key) : []), ...stops, ...(hasEnds ? end(legs.at(-1)?.to.key) : [])].join(' → ')
+  })()
+
   return (
-    <div className="map-wrap" onKeyDown={onKey}>
-      <svg
-        ref={measure}
-        className={zoom > 1 ? 'map-svg zoomed' : 'map-svg'}
-        viewBox={`${view.x.toFixed(1)} ${view.y.toFixed(1)} ${view.w.toFixed(1)} ${view.h.toFixed(1)}`}
-        role="group"
-        aria-label={t('map.aria', { title })}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={() => { drag.current = null }}
-        onPointerCancel={() => { drag.current = null }}
-      >
-        {data.layers.map((layer) => {
-          const mid = layer.stops.map((s) => ({ lat: s.lat, lon: s.lon }))
-          const hasLegs = layer.path.length === layer.stops.length + 2
-          const dash = `${px(8)} ${px(7)}`
-          return (
-            <g key={layer.key} className={`map-c${layer.colour}`}>
-              <polyline className="map-line" points={line(mid)} strokeWidth={px(3.5)} />
-              {hasLegs && (
-                <>
-                  <polyline className="map-leg" points={line([layer.path[0], ...mid.slice(0, 1)])} strokeWidth={px(3)} strokeDasharray={dash} />
-                  <polyline className="map-leg" points={line([...mid.slice(-1), layer.path[layer.path.length - 1]])} strokeWidth={px(3)} strokeDasharray={dash} />
-                </>
-              )}
+    <div className="map-block">
+      {many && (
+        <div className="map-choose no-print">
+          <label className="field">
+            <span className="label">{t('map.show')}</span>
+            <select value={focus} onChange={(e) => setChoice(e.target.value)}>
+              {data.layers.map((l) => <option key={l.key} value={l.key}>{t('map.show.option', { name: l.name, stops: tn('plan.visits', l.stops.length) })}</option>)}
+              <option value={ALL}>{t('map.all')}</option>
+            </select>
+          </label>
+          <div className="row">
+            <button type="button" className="btn" aria-label={t('map.previous.aria')} onClick={() => turn(-1)}>{t('map.previous')}</button>
+            <button type="button" className="btn" aria-label={t('map.next.aria')} onClick={() => turn(1)}>{t('map.next')}</button>
+          </div>
+        </div>
+      )}
+
+      <div className="map-wrap" onKeyDown={onKey}>
+        <svg
+          ref={measure}
+          className={zoom > 1 ? 'map-svg zoomed' : 'map-svg'}
+          viewBox={`${view.x.toFixed(1)} ${view.y.toFixed(1)} ${view.w.toFixed(1)} ${view.h.toFixed(1)}`}
+          role="group"
+          aria-label={t('map.aria', { title: layer === undefined ? title : `${layer.name}, ${title}` })}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={() => { drag.current = null }}
+          onPointerCancel={() => { drag.current = null }}
+        >
+          {layer !== undefined && (
+            <g className={colour} aria-hidden="true">
+              {arrows.map(({ i, dashed, curve }) => (
+                <path key={i} className={dashed ? 'map-leg' : 'map-line'} d={curve.d} strokeWidth={px(dashed ? 2.5 : 3.5)} strokeDasharray={dashed ? `${px(7)} ${px(6)}` : undefined} />
+              ))}
+              {arrows.map(({ i, curve }) => (
+                <path key={i} className="map-arrow" d="M -9 -9 L 11 0 L -9 9 L -5 0 Z" transform={`translate(${curve.mid.x.toFixed(1)} ${curve.mid.y.toFixed(1)}) rotate(${curve.angle.toFixed(1)}) scale(${px(1).toFixed(4)})`} />
+              ))}
             </g>
-          )
-        })}
+          )}
 
-        {data.base !== null && (
-          <g className="map-base" transform={`translate(${at(data.base).x.toFixed(1)} ${at(data.base).y.toFixed(1)})`} role="img" aria-label={t('map.base.aria')}>
-            <rect className="shape" x={-px(9)} y={-px(9)} width={px(18)} height={px(18)} transform="rotate(45)" />
-            <text y={px(28)} fontSize={px(12)}>{t('map.base')}</text>
+          {/* Where a moved marker really is: a small dot, joined to its marker by a thin line. */}
+          <g className={`map-leader ${colour}`} aria-hidden="true">
+            {[...placed.entries()].filter(([, p]) => p.moved).map(([key, p]) => (
+              <g key={key}>
+                <line x1={p.trueX.toFixed(1)} y1={p.trueY.toFixed(1)} x2={p.x.toFixed(1)} y2={p.y.toFixed(1)} strokeWidth={px(1.5)} />
+                <circle cx={p.trueX.toFixed(1)} cy={p.trueY.toFixed(1)} r={px(3.5)} strokeWidth={px(1)} />
+              </g>
+            ))}
           </g>
-        )}
 
-        {/* Where a moved marker really is: a small dot, joined to its marker by a thin line. */}
-        {data.layers.map((layer) => (
-          <g key={layer.key} className={`map-leader map-c${layer.colour}`} aria-hidden="true">
-            {layer.stops.map((s) => {
-              const p = placed.get(`${layer.key}-${s.visit}`)
-              if (p === undefined || !p.moved) return null
-              return (
-                <g key={s.visit}>
-                  <line x1={p.trueX.toFixed(1)} y1={p.trueY.toFixed(1)} x2={p.x.toFixed(1)} y2={p.y.toFixed(1)} strokeWidth={px(1.5)} />
-                  <circle cx={p.trueX.toFixed(1)} cy={p.trueY.toFixed(1)} r={px(3.5)} strokeWidth={px(1)} />
-                </g>
-              )
-            })}
+          {base !== undefined && (
+            <g className="map-base" transform={`translate(${base.x.toFixed(1)} ${base.y.toFixed(1)})`} role="img" aria-label={t('map.base.aria')}>
+              <rect className="shape" x={-px(9)} y={-px(9)} width={px(18)} height={px(18)} transform="rotate(45)" />
+              {/* The word goes above the diamond near the lower edge, where below it would fall off the map. */}
+              <text y={(view.y + view.h - base.y) * scale < 42 ? -px(18) : px(28)} fontSize={px(12)}>{t('map.base')}</text>
+            </g>
+          )}
+
+          {layer === undefined
+            ? places.map((p) => marker(p.key, formatNumber(p.entries.length), tn('map.all.place', p.entries.length, { place: p.place })))
+            : groups.map((g) => marker(g.key, visitText(g.stops.map((s) => s.visit)), t('map.place.aria', { visits: visitText(g.stops.map((s) => s.visit)), name: layer.name, place: g.place })))}
+
+          <g className="map-scale" aria-hidden="true">
+            <line x1={view.x + view.w * 0.04} x2={view.x + view.w * 0.04 + bar.px} y1={view.y + view.h * 0.95} y2={view.y + view.h * 0.95} strokeWidth={px(2.5)} />
+            <text x={view.x + view.w * 0.04 + bar.px / 2} y={view.y + view.h * 0.95 - px(6)} fontSize={px(12)}>{scaleLabel(bar.km)}</text>
           </g>
-        ))}
+        </svg>
 
-        {data.layers.map((layer) => layer.stops.map((s) => stopMarker(layer, s)))}
+        <div className="map-tools no-print" role="group" aria-label={t('map.zoom.group')}>
+          <button type="button" className="btn" aria-label={t('map.zoomIn')} disabled={zoom >= MAX_ZOOM} onClick={() => zoomBy(1.5)}>+</button>
+          <button type="button" className="btn" aria-label={t('map.zoomOut')} disabled={zoom <= 1} onClick={() => zoomBy(1 / 1.5)}>−</button>
+          <button type="button" className="btn" disabled={zoom <= 1} onClick={() => setView(() => fullView(W, H))}>{t('map.whole')}</button>
+        </div>
 
-        <g className="map-scale" aria-hidden="true">
-          <line x1={view.x + view.w * 0.04} x2={view.x + view.w * 0.04 + bar.px} y1={view.y + view.h * 0.95} y2={view.y + view.h * 0.95} strokeWidth={px(2.5)} />
-          <text x={view.x + view.w * 0.04 + bar.px / 2} y={view.y + view.h * 0.95 - px(6)} fontSize={px(12)}>{scaleLabel(bar.km)}</text>
-        </g>
-      </svg>
-
-      <div className="map-tools no-print" role="group" aria-label={t('map.zoom.group')}>
-        <button type="button" className="btn" aria-label={t('map.zoomIn')} disabled={zoom >= MAX_ZOOM} onClick={() => zoomBy(1.5)}>+</button>
-        <button type="button" className="btn" aria-label={t('map.zoomOut')} disabled={zoom <= 1} onClick={() => zoomBy(1 / 1.5)}>−</button>
-        <button type="button" className="btn" disabled={zoom <= 1} onClick={() => setView(fullView(W, H))}>{t('map.whole')}</button>
+        {order !== '' && <p className="map-order">{t('map.order', { path: order })}</p>}
+        <p className="muted small no-print" role="status" aria-live="polite">{detail}</p>
+        {[...placed.values()].some((p) => p.moved) && <p className="muted small">{t('map.moved')}</p>}
       </div>
-
-      <ul className="map-legend" aria-label={t('map.legend.aria')}>
-        {data.layers.map((l) => (
-          <li key={l.key} className={`map-c${l.colour}`}>
-            <span className="map-swatch" aria-hidden="true">{l.label}</span>
-            <span>{tn('map.legend.item', l.stops.length, { name: l.name })}</span>
-          </li>
-        ))}
-      </ul>
-
-      <p className="muted small" role="status" aria-live="polite">
-        {pickedLayer !== undefined && pickedStop !== undefined
-          ? t('map.detail', { name: pickedLayer.name, visit: pickedStop.visit, case: pickedStop.caseId, time: pickedStop.arrival, place: pickedStop.place })
-          : t('map.hint')}
-      </p>
-      {[...placed.values()].some((p) => p.moved) && <p className="muted small">{t('map.moved')}</p>}
     </div>
   )
 }

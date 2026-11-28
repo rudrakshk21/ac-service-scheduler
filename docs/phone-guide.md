@@ -36,9 +36,10 @@ the phone, and opens again from the **Route** tab with no connection.
 The route lists your stops in order. Each stop shows the arrival time, the case number, the work type, the place, and
 how far and how long the drive is from the last stop. **Open in maps** shows the stop on a map with a pin: on an Android phone it opens your maps app (which can have the area
 saved for use with no signal); on a computer or an iPhone it opens Google Maps in a new tab, which needs a connection.
-Above the list, a drawn map shows the day's route; tap a stop on it to see its details. Stops at the same place would lie
-on top of each other, so their markers are drawn side by side, each joined by a thin line to a small dot that marks the
-real place.
+Above the list, a drawn map shows the day's route. Each **marker is a place**, and the numbers on it are the stops made
+there (for example *1,4* when the route comes back). **Arrows** show the way from one place to the next, and the order is
+also written under the map. Tap a marker to see the case numbers and times. It is a drawing from the coordinates, not a
+street map: use **Open in maps** to find the way on the roads.
 
 The file holds case numbers, places, times and distances. It holds no customer names or addresses, so the case number
 is what you use to find the details in your own system.
@@ -74,7 +75,9 @@ send the report first.
 
 ### Sending routes
 
-1. In **Plan**, choose the day.
+1. In **Plan**, choose the day. The map under the board shows **one technician's route at a time**: pick the technician
+   from the list above it, or step through them with **Previous** and **Next**. **All technicians (places only)** shows
+   every place once with the number of stops there, without routes; tap a place to see who goes there.
 2. Under **Share and export**, find the technician. **Share route pack** tries the phone's share sheet first (on a computer,
    or when the browser refuses the file, it saves the file to Downloads instead). Send the file to the technician by any
    means. If the share sheet did not open, the file is in **Downloads**: in Telegram or WhatsApp tap the paperclip,

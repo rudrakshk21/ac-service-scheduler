@@ -15,7 +15,7 @@ export function DayMap({ input, result, day }: { input: PlanInput; result: PlanR
     <section className="stack-tight" aria-label={t('map.day.aria')} style={{ marginTop: 24 }}>
       <h2 className="step-heading">{t('map.day.heading', { day: name })}</h2>
       <Suspense fallback={<p className="muted">{t('map.loading')}</p>}>
-        <MapCanvas key={day} data={data} title={name} />
+        <MapCanvas data={data} title={name} />
       </Suspense>
     </section>
   )

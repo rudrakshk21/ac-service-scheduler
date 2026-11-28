@@ -3,6 +3,26 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow
 [Semantic Versioning](https://semver.org). Each pull request that changes what a user sees adds a line here.
 
+## [1.3.0] - 2026-11-28
+
+### Changed
+
+- **The map was redrawn so that a route can be followed.** Reported on a real set of cases: with 20 technicians every route
+  was drawn at once, a place with dozens of stops burst into a fan of markers (which 1.2.3 made worse), and it could not be
+  seen which stop came after which: stops at one place had no line between them and going and coming back lay on top of each
+  other.
+  - **One route at a time.** A list above the map (and **Previous** / **Next**) chooses the technician; the map is fitted to
+    that route. **All technicians (places only)** shows each place once with its number of stops and no lines; tapping a
+    place lists who goes there and when.
+  - **One marker for each place**, labelled with the stops made there (*3*, *1,4*, *2–5*; a long list becomes *1+4*).
+  - **Arrows** from each place to the next in the order travelled, curved so that going and coming back stay apart; the way
+    from and back to the base is dashed. The order is also **written under the map** ("Base → 1 North → 2,3 South → Base").
+  - Markers that would overlap are still set apart (with a dot at the true place); the base label stays on the map.
+  - The technician letters (A, B, C) on markers are gone: only one route is drawn, in the technician's colour.
+- Checked in the built app with an invented set shaped like the report (20 technicians, one place with 28 stops): the
+  overview shows 17 places with no overlapping markers; a route of 8 stops at 6 places reads in order; at 360 px every
+  marker is on the map and tappable; the accessibility audit finds nothing, light and dark, English and Hindi.
+
 ## [1.2.3] - 2026-11-23
 
 ### Fixed
