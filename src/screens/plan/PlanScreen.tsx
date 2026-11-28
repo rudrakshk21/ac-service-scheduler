@@ -3,7 +3,6 @@ import { Board } from '../../demo/Board'
 import { changeText } from '../../demo/changeText'
 import { daysWithVisits, summarise } from '../../demo/viewModel'
 import { formatNumber, t, tn } from '../../i18n'
-import { localToday } from '../../share/dates'
 import { useWorkspace } from '../../workspace/useWorkspace'
 import { setBase, toggleTechnician } from '../setup/setupActions'
 import { baseAdvice, nothingPlannedHint, prepare, sizeNotice, TESTED_SIZE } from './planData'
@@ -16,6 +15,7 @@ import { FindTechnician } from './FindTechnician'
 import { ReportsPanel } from './ReportsPanel'
 import { ShareBar } from './ShareBar'
 import { usePlan, type SwitchNote } from './usePlan'
+import { useToday } from '../useToday'
 import '../../demo/demo.css'
 
 const DemoPage = lazy(() => import('../../demo/DemoPage').then((m) => ({ default: m.DemoPage })))
@@ -24,7 +24,7 @@ const hours = (n: number): string => formatNumber(n, { minimumFractionDigits: 0,
 
 export default function PlanScreen() {
   const { workspace, update } = useWorkspace()
-  const [today] = useState(() => localToday())
+  const today = useToday()
   const [demo, setDemo] = useState(askedDemo)
   const [picked, setPicked] = useState<number | null>(askedDay)
   /** A part of this screen asked for from elsewhere, until it has been gone to. */

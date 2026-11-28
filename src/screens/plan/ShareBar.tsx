@@ -3,12 +3,12 @@ import type { PlanInput, PlanResult } from '../../engine'
 import { dayLabel } from '../../demo/viewModel'
 import { t, tn } from '../../i18n'
 import { toCsv } from '../../share/csv'
-import { localToday } from '../../share/dates'
 import { buildPack, packFileName, routesOfDay, serialisePack, type RoutePack } from '../../share/routePack'
 import { shareOrDownload, type ShareOutcome } from '../../share/shareFile'
 import { buildTables } from '../../share/tables'
 import type { Workspace } from '../../workspace/workspace'
 import { RouteSheet } from '../route/RouteSheet'
+import { useToday } from '../useToday'
 import '../route/route.css'
 
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
@@ -31,7 +31,7 @@ interface Props {
 
 /** Export of the whole plan, and for the chosen day a route sheet or a route pack file per technician. */
 export function ShareBar({ workspace, input, caseIds, planStart, result, day, busy, visible }: Props) {
-  const [today] = useState(() => localToday())
+  const today = useToday()
   const [sheet, setSheet] = useState<RoutePack | null>(null)
   const [status, setStatus] = useState('')
   const tables = useMemo(() => buildTables(workspace, { input, caseIds, planStart }, result, today), [workspace, input, caseIds, planStart, result, today])
