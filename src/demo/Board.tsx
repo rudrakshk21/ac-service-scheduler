@@ -11,12 +11,16 @@ interface BoardProps {
   change: ChangeNote | null
   busy: boolean
   onToggle: (tech: number) => void
+  /** Which technicians' lanes are shown; all of them when absent. The time axis does not change with it. */
+  visible?: (tech: number) => boolean
+  /** When given, an opened lane offers to show its route on the map. */
+  onShowOnMap?: (tech: number) => void
 }
 
 const hoursText = (minutes: number): string => formatNumber(minutes / 60, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
 /** The dispatch board: one lane per technician across the working day, built from blocks sized by real minutes. */
-export function Board({ input, result, day, change, busy, onToggle }: BoardProps) {
+export function Board({ input, result, day, change, busy, onToggle, visible, onShowOnMap }: BoardProps) {
   const lanes = useMemo(() => lanesForDay(input, result, day), [input, result, day])
   const axis = useMemo(() => dayAxis(input, lanes), [input, lanes])
   const [open, setOpen] = useState<number | null>(null)
@@ -33,7 +37,7 @@ export function Board({ input, result, day, change, busy, onToggle }: BoardProps
         ))}
       </div>
       <ul className="lanes">
-        {lanes.map((lane) => {
+        {lanes.filter((lane) => visible?.(lane.tech) ?? true).map((lane) => {
           const changed = change !== null && change.techs.has(lane.tech)
           const pulse = changed ? (change.id % 2 === 0 ? 'a' : 'b') : undefined
           const expanded = open === lane.tech && lane.stops.length > 0
@@ -71,6 +75,13 @@ export function Board({ input, result, day, change, busy, onToggle }: BoardProps
                 </div>
               </div>
               <LaneBar lane={lane} input={input} pct={pct} />
+              {expanded && onShowOnMap !== undefined && (
+                <div className="lane-map">
+                  <button type="button" className="btn" aria-label={t('board.showOnMapAria', { name: lane.name })} onClick={() => onShowOnMap(lane.tech)}>
+                    {t('board.showOnMap')}
+                  </button>
+                </div>
+              )}
               {expanded && (
                 <ol className="stops">
                   {lane.stops.map((s) => (

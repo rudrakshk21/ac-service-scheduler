@@ -24,15 +24,18 @@ interface Props {
   day: number
   /** A new plan is being calculated: what is shown is about to change. */
   busy: boolean
+  /** Which technicians' routes are listed (the search of the Plan screen); all of them when absent. */
+  visible?: (tech: number) => boolean
 }
 
 /** Export of the whole plan, and for the chosen day a route sheet or a route pack file per technician. */
-export function ShareBar({ workspace, input, caseIds, planStart, result, day, busy }: Props) {
+export function ShareBar({ workspace, input, caseIds, planStart, result, day, busy, visible }: Props) {
   const [today] = useState(() => new Date().toISOString().slice(0, 10))
   const [sheet, setSheet] = useState<RoutePack | null>(null)
   const [status, setStatus] = useState('')
   const tables = useMemo(() => buildTables(workspace, { input, caseIds, planStart }, result, today), [workspace, input, caseIds, planStart, result, today])
-  const routes = useMemo(() => routesOfDay(input, result, day), [input, result, day])
+  const all = useMemo(() => routesOfDay(input, result, day), [input, result, day])
+  const routes = visible === undefined ? all : all.filter((r) => visible(r.tech))
   const label = dayLabel(day)
 
   const report = (outcome: ShareOutcome, what: string): void => {
@@ -66,7 +69,7 @@ export function ShareBar({ workspace, input, caseIds, planStart, result, day, bu
       <div className="stack-tight">
         <b>{t('share.routesOf', { day: `${label.weekday} ${label.date}` })}</b>
         {routes.length === 0 ? (
-          <p className="muted">{t('share.nobody')}</p>
+          <p className="muted">{all.length === 0 ? t('share.nobody') : t('plan.find.noRoutes')}</p>
         ) : (
           <ul className="stack-tight" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
             {routes.map((r) => (

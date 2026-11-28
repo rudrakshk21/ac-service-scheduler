@@ -35,6 +35,7 @@ either. A technician can open their day's route on a phone with no signal.
 2. **Import** technicians, then cases, from your files. Personal columns (customer name, address) are left unmapped
    unless you choose to bring them in; the plan does not need them.
 3. **Plan** shows the schedule per day with a reason for each choice, what could not be planned and why, and the map.
+   On a busy day, find a technician by name and jump to their route.
 4. **Share**: route sheet, route pack, Excel or CSV. The technician opens the pack in the **Route** tab.
 5. **Collect reports**: technicians send their report files back; open them in **Plan**, under *Reports from
    technicians*.

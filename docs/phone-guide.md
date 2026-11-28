@@ -77,7 +77,10 @@ send the report first.
 
 1. In **Plan**, choose the day. The map under the board shows **one technician's route at a time**: pick the technician
    from the list above it, or step through them with **Previous** and **Next**. **All technicians (places only)** shows
-   every place once with the number of stops there, without routes; tap a place to see who goes there.
+   every place once with the number of stops there, without routes; tap a place to see who goes there. With more than
+   eight technicians, **Find a technician** (above the board) shows only the names that match, on the board and in
+   *Share and export*; when one name is left the map shows that route. In a technician's opened stops, **Show on the map**
+   takes you to their route.
 2. Under **Share and export**, find the technician. **Share route pack** tries the phone's share sheet first (on a computer,
    or when the browser refuses the file, it saves the file to Downloads instead). Send the file to the technician by any
    means. If the share sheet did not open, the file is in **Downloads**: in Telegram or WhatsApp tap the paperclip,

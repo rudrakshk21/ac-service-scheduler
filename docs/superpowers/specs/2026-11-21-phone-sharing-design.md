@@ -365,3 +365,13 @@ the order written under the map, and an overview of all technicians that shows p
 `src/map/route.ts` (grouping, order, legs, curve geometry, overview), tested; `declutter` is still used for markers that would
 overlap (64 px apart on a route so a short arrow can be seen, 46 px in the overview). `MapCanvas` keeps the chosen technician
 across days and resets zoom and selection when what it shows changes. The labels A, B, C and `labelsFor` are removed.
+
+## 16. Finding a technician on a busy day (1.4.0)
+
+After section 15 the map is readable but sits below every lane, and the board and the share list show everyone. From nine
+technicians (`SEARCH_FROM`) the Plan screen has a search box: `find.ts` (pure, tested) matches every typed word against the
+name; the board and the share list show the matches; one match with visits on the day is also put on the map. An opened lane
+has *Show on the map*. The map's choice is therefore held by the Plan screen (`MapCanvas` takes it as optional props and
+keeps its own on the Route tab). `FindTechnician` keeps its own text and passes it on as a React transition, so typing does
+not wait for hundreds of lanes to redraw (measured at 300 technicians: at most 15 ms blocked per key, from up to 305 ms).
+The time axis of the board is that of the whole day, so it does not jump while searching.
