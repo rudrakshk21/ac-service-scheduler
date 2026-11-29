@@ -1,161 +1,124 @@
-/* The home screen. The picture of the day is the one thing that stands out; everything else stays quiet. */
+/* The home screen: a greeting, four big choices, what needs attention, and the technicians of the day. */
 .home {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 18px;
-  max-width: 1160px;
+  max-width: 1040px;
   margin: 0 auto;
-  padding: 20px 16px 32px;
+  padding: 22px 16px 32px;
 }
+@media (min-width: 760px) { .home { padding: 28px 32px 40px; } }
+.home h2 { font-size: 1.1875rem; font-weight: 800; line-height: 1.25; }
 
-.home h2 { font-size: 1.125rem; font-weight: 700; line-height: 1.25; }
+/* The big choices */
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tiles li { min-width: 0; }
 
-.home-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
-.home-main, .home-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; }
-.attention-jump {
+.tile {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  padding: 0 14px;
-  border: 1px solid var(--warn);
-  border-radius: var(--r-m);
-  background: var(--surface);
-  color: var(--ink);
-  font-weight: 600;
-  text-align: start;
-  cursor: pointer;
-}
-.attention-jump span { flex: 1; }
-.attention-jump .icon-alert { color: var(--warn); }
-@media (min-width: 1080px) {
-  .home-grid { grid-template-columns: minmax(0, 1.7fr) minmax(18rem, 1fr); }
-  .attention-jump { display: none; }
-}
-
-/* A technician's route, first on a device that has one */
-.route-card {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 16px;
-  padding: 16px 18px;
-  border: 1px solid var(--accent);
-  border-radius: var(--r-l);
-  background: var(--accent-soft);
-}
-.route-card-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--r-m); background: var(--accent); color: var(--on-accent); }
-.route-card-text { flex: 1 1 14rem; min-width: 0; }
-
-/* The next working day */
-.day-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
   gap: 10px;
-  padding: 20px;
-  border: 1px solid var(--line);
+  min-height: 164px;
+  height: 100%;
+  padding: 16px;
+  border: 2px solid transparent;
   border-radius: var(--r-l);
-  background: var(--surface);
-  box-shadow: var(--lift);
-}
-.day-card-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
-.day-card h2 { font-size: 1.5rem; }
-.day-figure { font-size: clamp(2.4rem, 1.8rem + 3vw, 3.4rem); font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
-
-.strip { margin-top: 6px; }
-.strip-axis { display: flex; justify-content: space-between; margin-inline-start: 7.5rem; color: var(--ink-soft); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
-.strip ul { display: grid; gap: 6px; }
-.strip li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: center; gap: 0.5rem; }
-.strip-name { overflow: hidden; font-size: 0.875rem; text-overflow: ellipsis; white-space: nowrap; }
-.strip-bar { position: relative; display: block; height: 14px; border-radius: 4px; background: var(--surface-2); }
-.strip-bar > span { position: absolute; top: 0; bottom: 0; }
-/* A surface-coloured edge keeps two blocks that touch apart. */
-.strip-work { border-inline: 1px solid var(--surface); border-radius: 4px; background: var(--c); }
-.strip-travel { background: repeating-linear-gradient(135deg, var(--travel) 0 2px, transparent 2px 5px); }
-.strip-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--ink-soft); font-size: 0.875rem; }
-.strip-legend li { display: flex; align-items: center; gap: 8px; }
-.strip-swatch { width: 18px; height: 12px; border-radius: 3px; background: var(--c); }
-.strip-swatch.strip-travel { background: repeating-linear-gradient(135deg, var(--travel) 0 2px, transparent 2px 5px); }
-
-.home .w0 { --c: var(--w0); }
-.home .w1 { --c: var(--w1); }
-.home .w2 { --c: var(--w2); }
-.home .w3 { --c: var(--w3); }
-.home .w4 { --c: var(--w4); }
-.home .w5 { --c: var(--w5); }
-
-/* On a phone the name goes above its line, so that it can be read whole and the line has the full width. */
-@media (max-width: 520px) {
-  .strip li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
-  .strip-name { font-size: 0.8125rem; }
-  .strip-axis { margin-inline-start: 0; }
-}
-
-.home-subtitle { margin-bottom: 10px; }
-.coming { display: flex; flex-wrap: wrap; gap: 8px; }
-.coming a {
-  display: grid;
-  min-width: 104px;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-m);
-  background: var(--surface);
-  color: var(--ink);
-  line-height: 1.35;
+  background: var(--tile-ground);
+  color: var(--tile);
   text-decoration: none;
 }
-.coming a:hover { border-color: var(--accent); }
+.tile:hover { border-color: var(--tile); }
+.tile-blue { --tile: var(--blue); --tile-ground: var(--blue-bg); }
+.tile-teal { --tile: var(--teal); --tile-ground: var(--teal-bg); }
+.tile-amber { --tile: var(--amber); --tile-ground: var(--amber-bg); }
+.tile-violet { --tile: var(--violet); --tile-ground: var(--violet-bg); }
 
-/* The side: what needs attention, the latest reports, the cases */
-.home-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.all-well { display: flex; align-items: center; gap: 10px; color: var(--ok); font-weight: 600; }
+.tile-icon { display: grid; place-items: center; flex: 0 0 auto; width: 56px; height: 56px; border-radius: 18px; background: var(--surface); }
+.tile-icon .icon { width: 30px; height: 30px; }
+.tile-text { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.tile-title { font-family: var(--font-title); font-size: 1.25rem; font-weight: 800; line-height: 1.15; }
+.tile-note { font-size: 0.9375rem; font-weight: 600; line-height: 1.35; }
+.tile-go { display: none; }
 
+@media (min-width: 640px) {
+  .tiles { gap: 16px; }
+  .tile { flex-direction: row; align-items: center; gap: 18px; min-height: 128px; padding: 18px 22px; }
+  .tile-icon { width: 68px; height: 68px; border-radius: 20px; }
+  .tile-icon .icon { width: 34px; height: 34px; }
+  .tile-title { font-size: 1.45rem; }
+  .tile-note { font-size: 1.0625rem; }
+  .tile-go { display: block; margin-inline-start: auto; }
+}
+
+/* A technician's route is one tile across the page. */
+.home > .tile { flex-direction: row; align-items: center; gap: 16px; min-height: 108px; height: auto; }
+
+/* What needs attention */
+.attention-box { display: grid; gap: 6px; padding: 14px 18px 8px; border: 1px solid var(--warn-line); border-radius: var(--r-m); background: var(--warn-bg); }
 .attention { display: grid; }
-.attention li + li { border-top: 1px solid var(--line); }
-.attention li > a, .attention li > div {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  padding: 6px 4px;
-  color: var(--ink);
-  text-decoration: none;
-}
-.attention li > a:hover { background: var(--surface-2); }
-.attention li span:nth-child(2) { flex: 1; min-width: 0; }
+.attention li + li { border-top: 1px solid var(--warn-line); }
+.attention li > a, .attention li > div { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 0; color: var(--ink); text-decoration: none; }
+.attention li > a:hover span:nth-child(2) { text-decoration: underline; }
+.attention li span:nth-child(2) { flex: 1; min-width: 0; font-weight: 600; }
 .attention li > div { flex-wrap: wrap; }
 .attention-icon { display: flex; color: var(--warn); }
 .attention li[data-tone='note'] .attention-icon { color: var(--ink-soft); }
+.attention-more { justify-self: start; margin-bottom: 6px; }
+.all-well { display: flex; align-items: center; gap: 10px; color: var(--ok); font-weight: 600; }
 
-.case-states { display: grid; }
-.case-states li + li { border-top: 1px solid var(--line); }
-.case-states a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 4px; color: var(--ink); text-decoration: none; }
-.case-states a:hover { background: var(--surface-2); }
-.case-states b { font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+/* The technicians of the day */
+.people { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.people li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-areas: 'av name' 'av state' 'av dots';
+  align-items: center;
+  column-gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.people li:first-child { margin-top: 8px; }
+.people li > b { grid-area: name; overflow-wrap: anywhere; }
+.av { grid-area: av; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--c); color: var(--on-work); font-weight: 700; }
+.av-0 { --c: var(--w1); }
+.av-1 { --c: var(--w0); }
+.av-2 { --c: var(--w2); }
+.av-3 { --c: var(--w3); }
+.av-4 { --c: var(--w4); }
+.av-5 { --c: var(--w5); }
+.av-6 { --c: var(--w1); }
+.av-7 { --c: var(--w0); }
+.dots { grid-area: dots; display: flex; flex-wrap: wrap; gap: 6px; }
+.dots i { width: 26px; height: 10px; border-radius: 6px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.dots i.done { background: var(--ok); box-shadow: none; }
+.dots i.partly { background: var(--warn); box-shadow: none; }
+.dots i.not_done { background: var(--bad); box-shadow: none; }
+.people-state { grid-area: state; font-size: 0.9375rem; }
+@media (min-width: 760px) {
+  .people li { grid-template-columns: 40px 10rem minmax(0, 1fr) auto; grid-template-areas: 'av name dots state'; }
+}
 
 /* The first steps: numbered because they are a sequence */
-.start { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 760px; }
+.start { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 /* The browser's own arrow shows that this opens. */
 .start-folded summary { min-height: 48px; padding-block: 12px; font-weight: 600; cursor: pointer; }
 .start-folded > * + * { margin-top: 12px; }
-.start-steps { display: grid; gap: 10px; }
-.start-steps li {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  gap: 8px 14px;
+.start-steps { display: grid; gap: 12px; }
+.start-step {
+  display: flex;
   align-items: center;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-m);
-  background: var(--surface);
+  gap: 16px;
+  min-height: 96px;
+  padding: 16px 20px;
+  border: 2px solid transparent;
+  border-radius: var(--r-l);
+  background: var(--tile-ground);
+  color: var(--tile);
+  text-decoration: none;
 }
-.start-steps li[data-current='true'] { border-color: var(--accent); box-shadow: var(--lift); }
-.start-steps h3 { font-size: 1.0625rem; }
-.start-steps .btn { grid-column: 2; justify-self: start; }
-.start-mark { display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid var(--line-strong); border-radius: 50%; font-weight: 700; }
-.start-steps li[data-current='true'] .start-mark { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
-.start-steps li[data-done='true'] .start-mark { border-color: var(--ok); color: var(--ok); }
-@media (min-width: 640px) {
-  .start-steps li { grid-template-columns: 44px minmax(0, 1fr) auto; }
-  .start-steps .btn { grid-column: 3; }
-}
+.start-step:hover, .start-step[data-current='true'] { border-color: var(--tile); }
+.start-step .tile-go { display: block; margin-inline-start: auto; }
+.start-mark { display: grid; place-items: center; flex: 0 0 auto; width: 48px; height: 48px; border-radius: 16px; background: var(--surface); font-family: var(--font-title); font-size: 1.25rem; font-weight: 800; }
+.start-step[data-done='true'] .start-mark { background: var(--tile); color: var(--surface); }

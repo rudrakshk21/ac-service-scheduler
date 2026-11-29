@@ -1,16 +1,14 @@
 /* The dispatch board. Work-type colours follow refrigerant gas cylinders: green, blue, rose. */
 .page {
-  --flash: rgba(10, 108, 125, 0.16);
+  --flash: rgba(29, 78, 216, 0.14);
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
   padding: 20px 16px 48px;
 }
 
-@media (prefers-color-scheme: dark) {
-  .page {
-    --flash: rgba(98, 201, 218, 0.2);
-  }
+:root[data-theme='dark'] .page {
+  --flash: rgba(138, 180, 255, 0.22);
 }
 
 .w0 { --c: var(--w0); }
@@ -323,31 +321,32 @@
   .lane-head { flex-direction: column; align-items: flex-start; gap: 0; }
 }
 
-/* Jump buttons of the plan: they stay at the top while it scrolls, and each part stops below them. */
-.plan-jumps {
+/* The tabs of the plan: they stay at the top while it scrolls, and each part stops below them. */
+.plan-tabs {
   position: sticky;
   top: 0;
   z-index: 5;
   display: flex;
   gap: 6px;
-  margin: 0 -16px 14px;
+  margin: 14px -16px 12px;
   padding: 8px 16px;
   overflow-x: auto;
   background: var(--paper);
-  border-bottom: 1px solid var(--line);
 }
-.plan-jump {
-  flex: 0 0 auto;
+.plan-tabs [role='tab'] {
+  flex: 1 0 auto;
   min-height: 48px;
   padding: 0 16px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-s);
   background: var(--surface);
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
-.plan-jump:hover { border-color: var(--accent); }
+.plan-tabs [role='tab']:hover { border-color: var(--accent); }
+.plan-tabs [role='tab'][aria-selected='true'] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+@media (min-width: 640px) { .plan-tabs [role='tab'] { flex: 0 0 auto; min-width: 9rem; } }
 /* On a phone the four share the width. A longer language still scrolls sideways. */
-@media (max-width: 420px) { .plan-jump { flex-grow: 1; padding: 0 8px; } }
+@media (max-width: 420px) { .plan-tabs { gap: 4px; } .plan-tabs [role='tab'] { padding: 0 8px; font-size: 0.9375rem; } }
 #plan-board, #day-map, #plan-share, #plan-reports, #plan-left-out { scroll-margin-top: 76px; }

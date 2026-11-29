@@ -1,7 +1,7 @@
-/* The shell: header, destinations (bottom bar on a phone, petrol rail on wide screens) and the controls every screen shares. */
+/* The shell: a header and a bottom bar on a phone, a pinned side bar on wide screens, and the controls every screen shares. */
 :root {
   --nav-h: 68px;
-  --rail-w: 224px;
+  --rail-w: 236px;
 }
 
 .shell {
@@ -31,7 +31,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 12px 10px 16px;
+  padding: 10px 12px 10px 14px;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
@@ -39,32 +39,37 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
+  min-height: 48px;
   color: var(--ink);
+  font-family: var(--font-title);
   font-size: 1.0625rem;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.01em;
   text-decoration: none;
 }
 .brand span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
-@media (max-width: 400px) { .brand { font-size: 0.9375rem; } }
-.brand-mark { flex: 0 0 auto; width: 32px; height: 32px; }
+.brand-mark { flex: 0 0 auto; width: 40px; height: 40px; }
 .mark-ground { fill: #0e2a33; }
 .mark-route, .mark-flake { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .mark-route { stroke: #eef7f8; stroke-width: 5; }
 .mark-start { fill: #2fa673; }
 .mark-flake { stroke: #6fd3e3; stroke-width: 3; }
-/* On the rail, which has the ground's colour, a faint edge keeps the mark's square. */
-.rail-brand .mark-ground { stroke: #3a6572; stroke-width: 3; }
+/* On a dark ground a faint edge keeps the mark's square. */
+:root[data-theme='dark'] .brand-mark .mark-ground { stroke: #3d4a63; stroke-width: 3; }
+/* On a narrow phone the mark stands for the name, which stays for a screen reader. */
+@media (max-width: 479px) {
+  .shell-top .brand span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; }
+}
 
 .shell-tools { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
 
 .lang-select select {
   min-height: 48px;
   max-width: 8.5rem;
-  padding: 0 8px;
+  padding: 0 10px;
   border: 1px solid var(--line);
   border-radius: var(--r-s);
   background: var(--surface);
@@ -76,9 +81,12 @@
   place-items: center;
   width: 48px;
   height: 48px;
+  padding: 0;
   border: 1px solid var(--line);
   border-radius: var(--r-s);
+  background: var(--surface);
   color: var(--ink);
+  cursor: pointer;
 }
 .icon-link[aria-current='page'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
@@ -87,11 +95,10 @@
 
 .banner {
   margin: 12px 16px 0;
-  padding: 10px 14px;
-  border-inline-start: 4px solid var(--warn);
+  padding: 12px 16px;
+  border: 1px solid var(--warn-line);
   border-radius: var(--r-s);
-  background: var(--surface);
-  box-shadow: var(--lift);
+  background: var(--warn-bg);
 }
 
 .shell-main {
@@ -115,8 +122,9 @@
   gap: 2px;
 }
 
-/* Set-up is in the header on a phone; the bar holds five destinations. */
-.shell-nav .nav-secondary { display: none; }
+/* Set-up, the language and the light or dark switch are in the header on a phone; the bar holds five destinations. */
+.shell-nav .nav-secondary,
+.shell-nav .rail-extras { display: none; }
 
 .shell-nav a {
   display: grid;
@@ -124,7 +132,7 @@
   align-content: center;
   gap: 2px;
   min-height: 56px;
-  border-radius: var(--r-m);
+  border-radius: var(--r-s);
   color: var(--ink-soft);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -136,27 +144,25 @@
 .shell-nav a .nav-icon {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 28px;
+  width: 54px;
+  height: 30px;
   border-radius: 999px;
 }
 
 .shell-nav a[aria-current='page'] { color: var(--ink); }
 .shell-nav a[aria-current='page'] .nav-icon { background: var(--accent); color: var(--on-accent); }
 
-/* Wide screens: the petrol rail */
+/* Wide screens: the side bar, which stays in view */
 @media (min-width: 760px) {
   .shell {
     grid-template-columns: var(--rail-w) minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
-    grid-template-areas: 'nav top' 'nav banner' 'nav main';
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'nav banner' 'nav main';
     align-items: start;
   }
-  .shell-top { grid-area: top; padding: 12px 24px; }
-  .shell-top .brand { visibility: hidden; }
-  .gear-link { display: none; }
+  .shell-top { display: none; }
   .banners { grid-area: banner; }
-  .banner { margin: 12px 24px 0; }
+  .banner { margin: 16px 32px 0; }
   .shell-main { grid-area: main; padding-bottom: 48px; }
   .shell-nav {
     grid-area: nav;
@@ -169,29 +175,36 @@
     height: 100vh;
     /* In a window shorter than the rail, the rail scrolls by itself, so that every destination stays in reach. */
     overflow-y: auto;
-    padding: 14px 12px;
-    background: var(--rail);
+    padding: 16px 14px;
     border: 0;
+    border-inline-end: 1px solid var(--line);
   }
-  .shell-nav .rail-brand { color: #fff; padding: 4px 8px 18px; }
+  .shell-nav .rail-brand { padding: 0 6px 18px; }
   .shell-nav ul { display: flex; flex: 1; flex-direction: column; gap: 4px; }
   .shell-nav .nav-secondary { display: block; margin-top: auto; }
-  .shell-nav .nav-split { margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--rail-line); }
-  .shell-nav a {
+  .shell-nav .nav-split { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .shell-nav .rail-extras { display: grid; gap: 8px; margin-top: 4px; }
+  .shell-nav a,
+  .rail-button {
     display: flex;
     justify-content: flex-start;
     align-items: center;
-    gap: 12px;
-    min-height: 48px;
-    padding: 0 10px;
-    color: var(--rail-ink);
-    font-size: 1rem;
+    gap: 14px;
+    min-height: 50px;
+    padding: 0 14px;
+    border-radius: var(--r-s);
+    color: var(--ink-soft);
+    font-size: 1.0625rem;
+    font-weight: 600;
     text-align: start;
   }
-  .shell-nav a .nav-icon { width: 28px; height: 28px; }
-  .shell-nav a:hover { background: var(--rail-hover); color: #fff; }
+  .rail-button { width: 100%; border: 0; background: transparent; cursor: pointer; }
+  .shell-nav a .nav-icon { width: 24px; height: 24px; }
+  .shell-nav a:hover,
+  .rail-button:hover { background: var(--accent-soft); color: var(--ink); }
   .shell-nav a[aria-current='page'] { background: var(--accent); color: var(--on-accent); }
   .shell-nav a[aria-current='page'] .nav-icon { background: transparent; color: inherit; }
+  .rail-extras .lang-select select { width: 100%; max-width: none; }
 }
 /* Stronger than `.shell-nav a`, which would otherwise show the rail's copy of the name inside the phone's bar. */
 .shell-nav .rail-brand { display: none; }
@@ -199,15 +212,16 @@
 
 /* Shared screen layout */
 .screen {
-  max-width: 960px;
+  max-width: 1040px;
   margin: 0 auto;
-  padding: 20px 16px 32px;
+  padding: 22px 16px 32px;
 }
+@media (min-width: 760px) { .screen { padding: 28px 32px 40px; } }
 
 .screen-title {
-  font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2.15rem);
-  font-weight: 700;
-  line-height: 1.12;
+  font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.1;
   outline: none;
 }
 
@@ -215,6 +229,7 @@
   margin-top: 6px;
   max-width: 62ch;
   color: var(--ink-soft);
+  font-size: 1.0625rem;
 }
 
 .stack { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
@@ -226,7 +241,7 @@
 .small { font-size: 0.875rem; }
 
 .card {
-  padding: 18px;
+  padding: 20px;
   border: 1px solid var(--line);
   border-radius: var(--r-m);
   background: var(--surface);
@@ -246,7 +261,7 @@
 .btn {
   min-height: 48px;
   padding: 0 18px;
-  border: 1px solid var(--line-strong);
+  border: 1.5px solid var(--line);
   border-radius: var(--r-s);
   background: var(--surface);
   color: var(--ink);
@@ -260,7 +275,7 @@
 }
 .btn:hover:not(:disabled) { border-color: var(--accent); }
 .btn-primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
-.btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+.btn-primary:hover:not(:disabled) { opacity: 0.88; }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); }
 
@@ -286,7 +301,7 @@
   border-radius: var(--r-s);
   background: var(--surface);
 }
-.alert-note { border-inline-start-color: var(--accent); background: var(--accent-soft); }
+.alert-note { border-inline-start-color: var(--link); background: var(--blue-bg); }
 
 .badge {
   display: inline-flex;
@@ -303,7 +318,7 @@
 
 /* A list of things that need a look (Cases, Import, Plan). */
 .issues { display: grid; gap: 6px; }
-.issues li { padding: 8px 12px; border-inline-start: 4px solid var(--warn); background: var(--surface); overflow-wrap: anywhere; }
+.issues li { padding: 10px 14px; border-inline-start: 4px solid var(--warn); border-radius: 6px; background: var(--surface); overflow-wrap: anywhere; }
 
 .visually-hidden {
   position: absolute;

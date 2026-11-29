@@ -3,7 +3,8 @@ import type { StoredCase, StoredState } from '../../intake/import/merge'
 import type { RoutePack } from '../../share/routePack'
 import type { StoredReport } from '../../workspace/reportRecords'
 import { emptyWorkspace, type Workspace } from '../../workspace/workspace'
-import { attention, isNewcomer, latestReports, MAX_LANES, routeToShow, setupSteps, splitLanes } from './homeData'
+import type { SentRoute } from '../../workspace/sent'
+import { attention, greetingFor, isNewcomer, latestReports, routeToShow, setupSteps, technicianDay, toSend } from './homeData'
 
 const TODAY = '2026-11-28'
 const kase = (caseId: string, state: StoredState = 'active'): StoredCase => ({ caseId, state, overrides: {}, firstImported: TODAY, lastImported: TODAY }) as StoredCase
@@ -63,7 +64,7 @@ describe('what needs attention', () => {
       { id: 'markDone', count: 1, tone: 'act', href: '#/plan', part: 'plan-reports' },
       { id: 'backup', count: 58, tone: 'act', href: null },
       { id: 'hold', count: 1, tone: 'note', href: '#/data' },
-      { id: 'techsOff', count: 1, tone: 'note', href: '#/setup' },
+      { id: 'techsOff', count: 1, tone: 'note', href: '#/setup', section: 'set-techs' },
     ])
   })
   it('counts only the latest report day for visits not wholly done', () => {
@@ -81,17 +82,55 @@ describe('what needs attention', () => {
   })
 })
 
-describe('splitLanes', () => {
-  const lanes = (n: number, busy = n) => Array.from({ length: n }, (_, i) => ({ tech: i, stops: i < busy ? [1] : [] }))
-  it('shows the technicians with visits, up to the most that fit, and counts the rest', () => {
-    expect(splitLanes(lanes(3))).toEqual({ shown: lanes(3), more: 0 })
-    const many = splitLanes(lanes(40, 30))
-    expect(many.shown).toHaveLength(MAX_LANES)
-    expect(many.more).toBe(30 - MAX_LANES)
-    expect(many.shown[0].tech).toBe(0)
+describe('the greeting', () => {
+  it.each([[0, 'evening'], [4, 'evening'], [5, 'morning'], [11, 'morning'], [12, 'afternoon'], [16, 'afternoon'], [17, 'evening'], [23, 'evening']] as const)(
+    'at %i o’clock is for the %s', (hour, part) => {
+      expect(greetingFor(hour)).toBe(part)
+    })
+})
+
+const planned = [{ technician: 'Asha', caseIds: ['1', '2', '3'] }, { technician: 'Bo', caseIds: ['4'] }]
+const sentRoute = (technician: string, caseIds: string[], date = TODAY): SentRoute => ({ date, technician, caseIds, at: `${date}T04:00:00.000Z`, how: 'shared' })
+
+describe('each technician’s day', () => {
+  it('has a place for each planned visit, none reported before reports are opened', () => {
+    expect(technicianDay(planned, [], [], TODAY)).toEqual([
+      { technician: 'Asha', visits: [null, null, null], done: 0, reported: 0, planned: true, send: 'none' },
+      { technician: 'Bo', visits: [null], done: 0, reported: 0, planned: true, send: 'none' },
+    ])
   })
-  it('leaves out a technician without visits', () => {
-    expect(splitLanes(lanes(5, 2)).shown.map((l) => l.tech)).toEqual([0, 1])
+  it('shows what was reported for that day, in the order of the visits', () => {
+    const reports = [report('2', TODAY, 'done'), report('1', TODAY, 'not_done'), report('4', '2026-11-27', 'done')]
+    const [asha, bo] = technicianDay(planned, reports, [], TODAY)
+    expect(asha).toMatchObject({ visits: ['not_done', 'done', null], done: 1, reported: 2 })
+    expect(bo).toMatchObject({ visits: [null], reported: 0 })
+  })
+  it('keeps a reported visit that has left the plan, and a technician who has only reports', () => {
+    const reports = [report('9', TODAY, 'done'), { ...report('8', TODAY, 'partly'), technician: 'Chitra' }]
+    const rows = technicianDay(planned, reports, [], TODAY)
+    expect(rows[0]).toMatchObject({ visits: [null, null, null, 'done'], done: 1, reported: 1 })
+    expect(rows[2]).toEqual({ technician: 'Chitra', visits: ['partly'], done: 0, reported: 1, planned: false, send: 'none' })
+  })
+  it('counts a planned visit as reported whoever reported it, once', () => {
+    const reports = [{ ...report('4', TODAY, 'done'), technician: 'Asha' }]
+    const rows = technicianDay(planned, reports, [], TODAY)
+    expect(rows.map((r) => [r.technician, r.visits])).toEqual([['Asha', [null, null, null]], ['Bo', ['done']]])
+  })
+  it('says whether the route was sent as it is, or has changed since', () => {
+    const sent = [sentRoute('Asha', ['1', '2', '3']), sentRoute('Bo', ['7'])]
+    const [asha, bo] = technicianDay(planned, [], sent, TODAY)
+    expect(asha).toMatchObject({ send: 'sent', sentRoute: sent[0] })
+    expect(bo).toMatchObject({ send: 'changed', sentRoute: sent[1] })
+  })
+})
+
+describe('routes still to send', () => {
+  it('are those of planned technicians not sent as they are now, and not reported yet', () => {
+    const three = [...planned, { technician: 'Chitra', caseIds: ['5'] }, { technician: 'Dev', caseIds: ['6'] }]
+    const sent = [sentRoute('Asha', ['1', '2', '3']), sentRoute('Bo', ['7']), sentRoute('Dev', ['0'])]
+    const reports = [{ ...report('6', TODAY, 'done'), technician: 'Dev' }, { ...report('8', TODAY, 'done'), technician: 'Esha' }]
+    // Bo's changed and Chitra's was never sent; Asha's is sent; Dev has reported; Esha has no visits left to send.
+    expect(toSend(technicianDay(three, reports, sent, TODAY))).toBe(2)
   })
 })
 

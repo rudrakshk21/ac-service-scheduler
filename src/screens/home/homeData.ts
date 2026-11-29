@@ -1,9 +1,12 @@
+import type { Status } from '../../share/report'
 import type { RoutePack } from '../../share/routePack'
 import type { PlanPart } from '../plan/planParts'
 import { backupDue } from '../../workspace/backup'
 import type { StoredReport } from '../../workspace/reportRecords'
 import { markReportedDone } from '../../workspace/reports'
+import { sendState, type SendState, type SentRoute } from '../../workspace/sent'
 import type { Workspace } from '../../workspace/workspace'
+import type { SetupSection } from '../setup/sections'
 
 /** What the home screen says, worked out from the data as plain values. */
 
@@ -56,8 +59,10 @@ export interface Attention {
   tone: 'act' | 'note'
   /** Where to go, or null when the action is on the home screen itself. */
   href: string | null
-  /** The part of that screen where it is dealt with, when the screen is long. */
+  /** The part of that screen where it is dealt with. */
   part?: PlanPart
+  /** The section of the Set-up screen where it is dealt with. */
+  section?: SetupSection
 }
 
 /** What the plan knows that the stored data alone does not. */
@@ -85,19 +90,65 @@ export function attention(w: Workspace, facts: PlanFacts, today: string): Attent
     { id: 'markDone', count: markReportedDone(w).marked, tone: 'act', href: '#/plan', part: 'plan-reports' },
     { id: 'backup', count: backup.due ? backup.days : 0, tone: 'act', href: null },
     { id: 'hold', count: inState('hold'), tone: 'note', href: '#/data' },
-    { id: 'techsOff', count: w.technicians.filter((t) => !t.active).length, tone: 'note', href: '#/setup' },
+    { id: 'techsOff', count: w.technicians.filter((t) => !t.active).length, tone: 'note', href: '#/setup', section: 'set-techs' },
   ]
   return all.filter((a) => a.count > 0)
 }
 
-/** The most technicians drawn on the home screen's picture of the day. */
-export const MAX_LANES = 12
+export type DayPart = 'morning' | 'afternoon' | 'evening'
 
-/** The technicians with visits, as many as fit, and how many more there are. */
-export function splitLanes<T extends { stops: unknown[] }>(lanes: T[]): { shown: T[]; more: number } {
-  const busy = lanes.filter((l) => l.stops.length > 0)
-  return { shown: busy.slice(0, MAX_LANES), more: Math.max(0, busy.length - MAX_LANES) }
+export const greetingFor = (hour: number): DayPart => (hour >= 5 && hour < 12 ? 'morning' : hour >= 12 && hour < 17 ? 'afternoon' : 'evening')
+
+/** One technician's day, as far as this device knows: the plan, the report files opened and the route files sent. */
+export interface TechDay {
+  technician: string
+  /** One for each visit of the day: how it was reported, or null when it has not been. */
+  visits: (Status | null)[]
+  done: number
+  reported: number
+  /** Whether the plan gives the technician visits that day. */
+  planned: boolean
+  send: SendState
+  sentRoute?: SentRoute
 }
+
+/**
+ * The technicians of a day: those the plan gives visits, in the plan's order, then those who have only reports. A reported
+ * visit that has left the plan (a case marked done, say) is still counted for the technician who reported it.
+ */
+export function technicianDay(planned: { technician: string; caseIds: string[] }[], reports: StoredReport[], sent: SentRoute[], date: string): TechDay[] {
+  const ofDay = reports.filter((r) => r.date === date)
+  const byCase = new Map(ofDay.map((r) => [r.caseId, r]))
+  const inPlan = new Set(planned.flatMap((p) => p.caseIds))
+  const extra = new Map<string, StoredReport[]>()
+  for (const r of ofDay) {
+    if (inPlan.has(r.caseId)) continue
+    const list = extra.get(r.technician)
+    if (list === undefined) extra.set(r.technician, [r])
+    else list.push(r)
+  }
+  const row = (technician: string, caseIds: string[], inThePlan: boolean): TechDay => {
+    const visits = [...caseIds.map((id) => byCase.get(id)?.status ?? null), ...(extra.get(technician) ?? []).map((r) => r.status)]
+    const { state, route } = inThePlan ? sendState(sent, date, technician, caseIds) : { state: 'none' as const, route: undefined }
+    return {
+      technician,
+      visits,
+      done: visits.filter((v) => v === 'done').length,
+      reported: visits.filter((v) => v !== null).length,
+      planned: inThePlan,
+      send: state,
+      ...(route === undefined ? {} : { sentRoute: route }),
+    }
+  }
+  const named = new Set(planned.map((p) => p.technician))
+  return [
+    ...planned.map((p) => row(p.technician, p.caseIds, true)),
+    ...[...extra.keys()].filter((name) => !named.has(name)).sort((a, b) => a.localeCompare(b)).map((name) => row(name, [], false)),
+  ]
+}
+
+/** How many routes still want sending: not sent as they are now, and the technician has not reported yet. */
+export const toSend = (rows: TechDay[]): number => rows.filter((r) => r.planned && r.reported === 0 && r.send !== 'sent').length
 
 /** On a device with route files: the next one from today on, or else the latest past one. */
 export function routeToShow(packs: RoutePack[], today: string): { pack: RoutePack; past: boolean } | null {

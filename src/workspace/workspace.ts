@@ -8,6 +8,7 @@ import { starterSite } from '../intake/site/starter'
 import type { KeyValueStore } from './db'
 import { readStoredReports, type StoredReport } from './reportRecords'
 import { isRetentionDays, type RetentionDays } from './retention'
+import { readSentRoutes, type SentRoute } from './sent'
 
 export interface ImportRecord {
   /** `YYYY-MM-DD`. */
@@ -32,6 +33,8 @@ export interface Workspace {
   holidays: string[]
   /** What technicians reported about their visits, one record for each case and day. */
   reports: StoredReport[]
+  /** Route files shared or saved, for today and later days. */
+  sentRoutes: SentRoute[]
   /** The day the person last saved a backup file, `YYYY-MM-DD`. Absent: never. */
   lastBackupAt?: string
   /** Finished cases, and reports, are removed from this browser after this many days. Absent: kept until deleted. */
@@ -48,7 +51,7 @@ export class WorkspaceError extends Error {
 const KEY = 'workspace'
 
 export function emptyWorkspace(): Workspace {
-  return { workspaceVersion: 1, site: starterSite(), technicians: [], cases: [], profiles: [], changes: [], imports: [], holidays: [], reports: [] }
+  return { workspaceVersion: 1, site: starterSite(), technicians: [], cases: [], profiles: [], changes: [], imports: [], holidays: [], reports: [], sentRoutes: [] }
 }
 
 /**
@@ -63,7 +66,8 @@ export function readWorkspace(raw: unknown): Workspace {
     throw new WorkspaceError(t('workspace.err.newer'))
   }
   if (version !== 1) throw damaged
-  const w: Workspace = { ...emptyWorkspace(), ...(raw as Partial<Workspace>), reports: readStoredReports((raw as { reports?: unknown }).reports) }
+  const stored = raw as { reports?: unknown; sentRoutes?: unknown }
+  const w: Workspace = { ...emptyWorkspace(), ...(raw as Partial<Workspace>), reports: readStoredReports(stored.reports), sentRoutes: readSentRoutes(stored.sentRoutes) }
   // A period that is not one of the choices (a damaged or altered backup) is not trusted: the data is kept until deleted.
   if (!isRetentionDays(w.retentionDays)) delete w.retentionDays
   return w

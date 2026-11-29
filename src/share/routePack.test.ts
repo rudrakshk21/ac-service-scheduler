@@ -3,7 +3,7 @@ import { plan } from '../engine/index'
 import type { StoredCase } from '../intake/import/merge'
 import { prepare } from '../screens/plan/planData'
 import { emptyWorkspace, type Workspace } from '../workspace/workspace'
-import { buildPack, PackError, packFileName, parsePack, routesOfDay, serialisePack, staleness, type RoutePack } from './routePack'
+import { buildPack, PackError, packFileName, parsePack, plannedRoutes, routesOfDay, serialisePack, staleness, type RoutePack } from './routePack'
 
 const stored = (id: string, over: Partial<StoredCase> = {}): StoredCase => ({
   caseId: id, workTypeName: 'Service', place: 'North', state: 'active', reportedAt: '2026-10-10', overrides: {},
@@ -165,5 +165,18 @@ describe('staleness', () => {
   it('is past the day after, and counts the days', () => {
     expect(staleness(pack, '2026-10-14')).toEqual({ past: true, daysAgo: 1 })
     expect(staleness(pack, '2026-10-20')).toEqual({ past: true, daysAgo: 7 })
+  })
+})
+
+describe('plannedRoutes', () => {
+  it('names each technician with visits on a day, with their cases in visit order', () => {
+    const { input, result, day } = fixture()
+    const routes = plannedRoutes(input, result, day)
+    expect(routes.map((r) => r.technician)).toEqual(routesOfDay(input, result, day).map((r) => r.name))
+    expect(routes.length).toBeGreaterThan(0)
+    for (const r of routes) {
+      const tech = input.technicians.findIndex((x) => x.name === r.technician)
+      expect(r.caseIds).toEqual(buildPack('x', input, result, tech, day, CREATED).stops.map((s) => s.caseId))
+    }
   })
 })

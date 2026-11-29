@@ -6,6 +6,7 @@ import { BackupNotice } from './BackupNotice'
 import { BrandMark, Icon } from './Icon'
 import { RetentionNotice } from './RetentionNotice'
 import { hashFor, TABS, tabFromHash, type Tab } from './nav'
+import { ThemeToggle } from './ThemeToggle'
 import { UpdateBanner } from './UpdateBanner'
 import './shell.css'
 
@@ -60,6 +61,7 @@ export function AppShell() {
         </a>
         <div className="shell-tools">
           <LanguageSelect />
+          <ThemeToggle compact />
           <a className="icon-link gear-link" href={hashFor('setup')} aria-label={t('nav.setup')} aria-current={tab === 'setup' ? 'page' : undefined}>
             <Icon name="setup" />
           </a>
@@ -92,6 +94,11 @@ export function AppShell() {
             </li>
           ))}
         </ul>
+        {/* On a wide screen there is no top bar: the language and the light or dark switch are at the foot of the rail. */}
+        <div className="rail-extras">
+          <ThemeToggle />
+          <LanguageSelect />
+        </div>
       </nav>
       <main className="shell-main" ref={main} tabIndex={-1}>
         <Suspense fallback={<p className="screen muted">{t('common.loading')}</p>}>

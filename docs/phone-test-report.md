@@ -62,7 +62,7 @@ Phone A has the plan (sections 1 and 2). Phone B is the technician's.
 
 | Step | Expected | Result |
 |---|---|---|
-| On A: *Plan*, pick a day, *Share and export*, *Share route pack* for one technician | The Android share sheet opens, or the file is saved to Downloads as `route-technician-01-....json` (the first test phone did the latter; CSV exports did open the share sheet): note which happened, then attach the file from Downloads | |
+| On A: *Plan*, pick a day, *Send routes*, *Send route* for one technician | The Android share sheet opens, or the file is saved to Downloads as `route-technician-01-....json` (the first test phone did the latter; CSV exports did open the share sheet): note which happened, then attach the file from Downloads | |
 | Send it to B and save it on B | | |
 | On B: open the app, *Route*, *Open a route file*, choose the file | The same ordered stops, arrival times and distances as on A | |
 | On B: switch on airplane mode and reopen the app | *Home* shows the route at the top; *Open the route* shows it, with the map | |
@@ -81,7 +81,7 @@ Continues section 3: phone B has the route open, phone A (or a computer) has the
 | On B: close the app completely and open it again, *Route* | The three entries are still there | |
 | On B: switch on airplane mode, change one entry | It works with no connection | |
 | On B: press *Send report* | The share sheet opens (a `.json` or `.txt` file), or the file `report-technician-01-....json` is saved to Downloads: note which happened | |
-| Send it to A, save it there. On A: *Plan*, pick the same day, *Reports from technicians*, *Open report files* | A line says *Read 1 file* with 3 new visits; the day line says *3 of N reported* with 1 done, 1 partly, 1 not done; the two visits not wholly done are listed with their reason and remark | |
+| Send it to A, save it there. On A: *Plan*, pick the same day, *Reports*, *Open report files* | A line says *Read 1 file* with 3 new visits; the day line says *3 of N reported* with 1 done, 1 partly, 1 not done; the two visits not wholly done are listed with their reason and remark | |
 | On A: open the same file again | Nothing changes: 3 already known | |
 | On A: *Mark 1 reported done as done* | The plan is made again without that case | |
 | On A: export the Excel file, open the *Reports from technicians* sheet | One row per reported visit, with the remark; a remark that starts with `=` shows as text | |
@@ -91,10 +91,10 @@ Continues section 3: phone B has the route open, phone A (or a computer) has the
 
 | Step | Expected | Result |
 |---|---|---|
-| *Set-up*, *Your data and files*: what does *Storage* say? | Persistent, or advice to save a backup: ___ | |
+| *Set-up*, *Files and data*: what does *Storage* say? | Persistent, or advice to save a backup: ___ | |
 | *Save a backup*; note the plan's first line (cases planned, days): ___ | A file is saved | |
 | Clear the browser's data for the site, then open the app | It says nothing is stored (*Import your technicians*) | |
-| *Set-up*, *Your data and files*, *Restore a backup*, choose the file, *Replace everything* | Everything is back; *Plan* gives the identical first line | |
+| *Set-up*, *Files and data*, *Restore a backup*, choose the file, *Replace everything* | Everything is back; *Plan* gives the identical first line | |
 
 ## 5. Layout and touch (AC-32, FR-28.2 to 28.4, FR-28.11)
 

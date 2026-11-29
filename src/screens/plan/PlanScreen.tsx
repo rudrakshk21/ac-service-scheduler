@@ -7,10 +7,10 @@ import { useWorkspace } from '../../workspace/useWorkspace'
 import { setBase, toggleTechnician } from '../setup/setupActions'
 import { baseAdvice, nothingPlannedHint, prepare, sizeNotice, TESTED_SIZE } from './planData'
 import { DayMap } from './DayMap'
-import { askedDay, askedDemo, askedPart, forgetAskedDay, forgetAskedDemo, forgetAskedPart } from '../requests'
+import { askedDay, askedDemo, askedPart, askForSection, forgetAskedDay, forgetAskedDemo, forgetAskedPart } from '../requests'
 import { findTechnicians, SEARCH_FROM } from './find'
-import { PlanJumps } from './PlanJumps'
-import { goToPart } from './planParts'
+import { goToPart, PANEL_ID, tabId, tabOfPart, type PlanTab } from './planParts'
+import { PlanTabs } from './PlanTabs'
 import { FindTechnician } from './FindTechnician'
 import { ReportsPanel } from './ReportsPanel'
 import { ShareBar } from './ShareBar'
@@ -29,6 +29,10 @@ export default function PlanScreen() {
   const [picked, setPicked] = useState<number | null>(askedDay)
   /** A part of this screen asked for from elsewhere, until it has been gone to. */
   const [part, setPart] = useState(askedPart)
+  const [tab, setTab] = useState<PlanTab>(() => {
+    const asked = askedPart()
+    return asked === null ? 'timetable' : tabOfPart(asked)
+  })
   useEffect(() => {
     forgetAskedDay()
     forgetAskedDemo()
@@ -77,7 +81,7 @@ export default function PlanScreen() {
           <h2>{prepared.title}</h2>
           <p>{prepared.text}</p>
           <div className="row" style={{ marginTop: 16 }}>
-            <a className="btn btn-primary" href={prepared.action.href}>{prepared.action.label}</a>
+            <a className="btn btn-primary" href={prepared.action.href} onClick={() => { if (prepared.action.section !== undefined) askForSection(prepared.action.section) }}>{prepared.action.label}</a>
             <a className="btn" href="#/route">{t('plan.routeFile')}</a>
             <button type="button" className="btn" onClick={() => setDemo(true)}>{t('plan.seeDemo')}</button>
           </div>
@@ -109,15 +113,39 @@ export default function PlanScreen() {
   }
   const showOnMap = (tech: number): void => {
     setMapChoice(String(tech))
-    // After the map has drawn the route: bring it into view and put the keyboard on its list of routes.
-    setTimeout(() => {
-      const map = document.getElementById('day-map')
-      map?.scrollIntoView({ block: 'start' })
-      map?.querySelector('select')?.focus({ preventScroll: true })
-    }, 0)
+    setTab('map')
+    // Once the map's tab is there: bring it into view and put the keyboard at its start.
+    setPart('day-map')
   }
   const left = prepared.left
   const leftOut = left.hold + left.review + left.noPlace
+  const find = names.length >= SEARCH_FROM && (
+    <FindTechnician
+      initial={query}
+      note={found === undefined ? '' : found.size === 0 ? t('plan.find.none') : t('plan.find.count', { shown: formatNumber(found.size), total: formatNumber(names.length) })}
+      onSearch={search}
+    />
+  )
+  /** What the plan does not hold: under the timetable, and on its own when nothing at all could be planned. */
+  const notInPlan = (
+    <>
+      {result !== null && result.unscheduled.length > 0 && (
+        <section id="plan-left-out" tabIndex={-1} className="stack-tight" aria-label={t('plan.notPlanned.aria')} style={{ marginTop: 24 }}>
+          <h2 className="step-heading">{t('plan.notPlanned.title', { count: formatNumber(result.unscheduled.length) })}</h2>
+          <ul className="issues">
+            {result.unscheduled.slice(0, 20).map((u) => <li key={u.id}><b>{u.id}</b>: {u.reason}</li>)}
+          </ul>
+          {result.unscheduled.length > 20 && <p className="muted small">{t('plan.more', { count: formatNumber(result.unscheduled.length - 20) })}</p>}
+        </section>
+      )}
+
+      {leftOut > 0 && (
+        <p className="muted" style={{ marginTop: 24 }}>
+          {t('plan.leftOut', { hold: formatNumber(left.hold), review: formatNumber(left.review), noPlace: formatNumber(left.noPlace) })} <a href="#/data">{t('plan.seeData')}</a>
+        </p>
+      )}
+    </>
+  )
 
   return (
     <div className="page">
@@ -168,10 +196,8 @@ export default function PlanScreen() {
         <p className="alert alert-note" role="status">{nothingPlannedHint(prepared.input)} <a href="#/setup">{t('plan.openSetup')}</a></p>
       )}
 
-      {input !== null && result !== null && day !== undefined && (
+      {input !== null && result !== null && day !== undefined ? (
         <>
-          <PlanJumps />
-
           <div className="days" role="group" aria-label={t('plan.chooseDay')}>
             {days.map((d) => (
               <button key={d.day} type="button" className="day" aria-pressed={d.day === day} onClick={() => setPicked(d.day)}>
@@ -182,52 +208,43 @@ export default function PlanScreen() {
             ))}
           </div>
 
-          <ul className="legend" aria-label={t('plan.colours')}>
-            {input.workTypes.map((w, i) => (
-              <li key={w.name}><span className={`swatch w${i % 6}`} aria-hidden="true" />{w.name}</li>
-            ))}
-            <li><span className="swatch travel" aria-hidden="true" />{t('plan.driving')}</li>
-            <li><span className="swatch break" aria-hidden="true" />{t('plan.break')}</li>
-          </ul>
+          <PlanTabs chosen={tab} onChoose={setTab} />
 
-          <p className="change" role="status" aria-live="polite">
-            {change !== null ? changeText(change) : t('plan.switchHint')}
-          </p>
+          <div id={PANEL_ID} role="tabpanel" aria-labelledby={tabId(tab)}>
+            {tab === 'timetable' && (
+              <>
+                <ul className="legend" aria-label={t('plan.colours')}>
+                  {input.workTypes.map((w, i) => (
+                    <li key={w.name}><span className={`swatch w${i % 6}`} aria-hidden="true" />{w.name}</li>
+                  ))}
+                  <li><span className="swatch travel" aria-hidden="true" />{t('plan.driving')}</li>
+                  <li><span className="swatch break" aria-hidden="true" />{t('plan.break')}</li>
+                </ul>
 
-          {names.length >= SEARCH_FROM && (
-            <FindTechnician
-              initial={query}
-              note={found === undefined ? '' : found.size === 0 ? t('plan.find.none') : t('plan.find.count', { shown: formatNumber(found.size), total: formatNumber(names.length) })}
-              onSearch={search}
-            />
-          )}
+                <p className="change" role="status" aria-live="polite">
+                  {change !== null ? changeText(change) : t('plan.switchHint')}
+                </p>
 
-          <div id="plan-board" tabIndex={-1}>
-            <Board input={input} result={result} day={day} change={change} busy={busy} onToggle={onToggle} visible={visible} onShowOnMap={showOnMap} />
+                {find}
+
+                <div id="plan-board" tabIndex={-1}>
+                  <Board input={input} result={result} day={day} change={change} busy={busy} onToggle={onToggle} visible={visible} onShowOnMap={showOnMap} />
+                </div>
+                {notInPlan}
+              </>
+            )}
+            {tab === 'map' && <DayMap input={input} result={result} day={day} chosen={mapChoice} onChoose={setMapChoice} />}
+            {tab === 'send' && (
+              <>
+                {find}
+                <ShareBar workspace={workspace} update={update} input={input} caseIds={prepared.caseIds} planStart={prepared.planStart} result={result} day={day} busy={busy} visible={visible} />
+              </>
+            )}
+            {tab === 'reports' && <ReportsPanel workspace={workspace} update={update} input={input} result={result} day={day} />}
           </div>
-
-          <DayMap input={input} result={result} day={day} chosen={mapChoice} onChoose={setMapChoice} />
-
-          <ShareBar workspace={workspace} input={input} caseIds={prepared.caseIds} planStart={prepared.planStart} result={result} day={day} busy={busy} visible={visible} />
-
-          <ReportsPanel workspace={workspace} update={update} input={input} result={result} day={day} />
         </>
-      )}
-
-      {result !== null && result.unscheduled.length > 0 && (
-        <section id="plan-left-out" tabIndex={-1} className="stack-tight" aria-label={t('plan.notPlanned.aria')} style={{ marginTop: 24 }}>
-          <h2 className="step-heading">{t('plan.notPlanned.title', { count: formatNumber(result.unscheduled.length) })}</h2>
-          <ul className="issues">
-            {result.unscheduled.slice(0, 20).map((u) => <li key={u.id}><b>{u.id}</b>: {u.reason}</li>)}
-          </ul>
-          {result.unscheduled.length > 20 && <p className="muted small">{t('plan.more', { count: formatNumber(result.unscheduled.length - 20) })}</p>}
-        </section>
-      )}
-
-      {leftOut > 0 && (
-        <p className="muted" style={{ marginTop: 24 }}>
-          {t('plan.leftOut', { hold: formatNumber(left.hold), review: formatNumber(left.review), noPlace: formatNumber(left.noPlace) })} <a href="#/data">{t('plan.seeData')}</a>
-        </p>
+      ) : (
+        notInPlan
       )}
     </div>
   )

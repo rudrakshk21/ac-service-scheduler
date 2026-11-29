@@ -1,43 +1,54 @@
-import { t, type MessageKey } from '../../i18n'
+import { useEffect, useRef, useState } from 'react'
+import { t } from '../../i18n'
+import { askedSection, forgetAskedSection } from '../requests'
 import { LevelsSection, SkillsSection, WorkTypesSection } from './CatalogueSection'
 import { DataSection } from './DataSection'
 import { HolidaysSection } from './HolidaysSection'
 import { PlacesSection } from './PlacesSection'
+import { SETUP_SECTIONS, type SetupSection } from './sections'
 import { RulesSection, SiteSection } from './SiteSection'
 import { TechniciansSection } from './TechniciansSection'
 import '../import/import.css'
 import './setup.css'
 
-const JUMPS: [string, MessageKey][] = [
-  ['set-site', 'setup.jump.site'], ['set-rules', 'setup.jump.rules'], ['set-types', 'setup.jump.types'], ['set-skills', 'setup.jump.skills'],
-  ['set-levels', 'setup.jump.levels'], ['set-places', 'setup.jump.places'], ['set-techs', 'setup.jump.techs'], ['set-holidays', 'setup.jump.holidays'],
-  ['set-data', 'setup.jump.data'],
-]
+const SECTIONS: Record<SetupSection, () => React.JSX.Element> = {
+  'set-site': SiteSection,
+  'set-rules': RulesSection,
+  'set-types': WorkTypesSection,
+  'set-skills': SkillsSection,
+  'set-levels': LevelsSection,
+  'set-places': PlacesSection,
+  'set-techs': TechniciansSection,
+  'set-holidays': HolidaysSection,
+  'set-data': DataSection,
+}
 
+/** Set-up shows one section at a time; the list beside it (above it on a phone) chooses which. */
 export default function SetupScreen() {
-  const jump = (id: string) => {
-    const el = document.getElementById(id)
-    el?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-    el?.parentElement?.focus()
-  }
+  const [chosen, setChosen] = useState<SetupSection>(() => askedSection() ?? 'set-site')
+  useEffect(forgetAskedSection, [])
+  const list = useRef<HTMLElement>(null)
+  // A section asked for from elsewhere may be out of sight in the phone's row: bring its button in.
+  useEffect(() => {
+    list.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [])
+  const Section = SECTIONS[chosen]
   return (
     <section className="screen stack">
       <div>
         <h1 className="screen-title" tabIndex={-1}>{t('setup.title')}</h1>
         <p className="screen-lede">{t('setup.lede')}</p>
       </div>
-      <nav className="setup-nav" aria-label={t('setup.jump.aria')}>
-        {JUMPS.map(([id, key]) => <button key={id} type="button" onClick={() => jump(id)}>{t(key)}</button>)}
-      </nav>
-      <SiteSection />
-      <RulesSection />
-      <WorkTypesSection />
-      <SkillsSection />
-      <LevelsSection />
-      <PlacesSection />
-      <TechniciansSection />
-      <HolidaysSection />
-      <DataSection />
+      <div className="setup-layout">
+        <nav className="setup-nav" ref={list} aria-label={t('setup.jump.aria')}>
+          {SETUP_SECTIONS.map(({ id, labelKey }) => (
+            <button key={id} type="button" aria-current={id === chosen ? 'true' : undefined} onClick={() => setChosen(id)}>{t(labelKey)}</button>
+          ))}
+        </nav>
+        <div className="setup-panel">
+          <Section />
+        </div>
+      </div>
     </section>
   )
 }

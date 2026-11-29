@@ -14,7 +14,8 @@ Everything below is on the device and browser you use, and nowhere else.
 | Route files you opened on a phone (the Route tab) | The same IndexedDB | *Remove* in the Route tab, or the same ways as above |
 | What a technician entered about their visits, before and after sending it (the Route tab) | The same IndexedDB, on the technician's phone | *Remove* of that route in the Route tab (it takes the entries with it), *Delete all my data*, or the same ways as above |
 | Report files a coordinator opened (the Plan tab) | The coordinator's IndexedDB, with the workspace | *Remove all reports* in the Plan tab, *Delete all my data*, or the same ways as above |
-| Your language choice | The browser's local storage (`locale`) | Clearing the site's data |
+| Which route files were shared or saved: day, technician, case numbers, time | The coordinator's IndexedDB, with the workspace (and in a backup) | Dropped the next time a route is sent after that day; *Delete all my data*, or clearing the site's data |
+| Your language choice, and light or dark | The browser's local storage (`locale`, `theme`) | Clearing the site's data |
 | The app itself: its pages, scripts, fonts and templates | The browser's cache, for offline use | Clearing the site's data; replaced when a new version is installed |
 
 The app sets no cookies.

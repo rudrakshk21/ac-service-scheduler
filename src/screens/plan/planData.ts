@@ -5,6 +5,7 @@ import { toPlanInput } from '../../intake/import/plan-input'
 import { t } from '../../i18n'
 import { isoOf } from '../../share/dates'
 import type { Workspace } from '../../workspace/workspace'
+import type { SetupSection } from '../setup/sections'
 
 /** The first day on or after `today` that is not a rest day or a holiday. `YYYY-MM-DD`. */
 export function startDate(today: string, restWeekdays: number[], holidays: string[]): string {
@@ -19,9 +20,9 @@ export function startDate(today: string, restWeekdays: number[], holidays: strin
 
 export type Prepared =
   | { ok: true; input: PlanInput; caseIds: string[]; planStart: string; left: { hold: number; review: number; noPlace: number } }
-  | { ok: false; title: string; text: string; action: { label: string; href: string } }
+  | { ok: false; title: string; text: string; action: { label: string; href: string; section?: SetupSection } }
 
-const blocked = (title: string, text: string, label: string, href: string): Prepared => ({ ok: false, title, text, action: { label, href } })
+const blocked = (title: string, text: string, label: string, href: string, section?: SetupSection): Prepared => ({ ok: false, title, text, action: { label, href, ...(section === undefined ? {} : { section }) } })
 
 export interface BaseAdvice {
   /** The middle of the places the ready cases are in, 4 decimals. */
@@ -96,7 +97,7 @@ export function prepare(w: Workspace, today: string): Prepared {
     )
   }
   if (!w.technicians.some((x) => x.active)) {
-    return blocked(t('plan.blocked.allOff.title'), t('plan.blocked.allOff.text'), t('plan.openSetup'), '#/setup')
+    return blocked(t('plan.blocked.allOff.title'), t('plan.blocked.allOff.text'), t('plan.openSetup'), '#/setup', 'set-techs')
   }
   const planStart = startDate(today, w.site.settings.restWeekdays, w.holidays)
   const { input, caseIds } = toPlanInput(w.site, w.cases, w.technicians, { planStart, holidays: w.holidays, importDate: today })

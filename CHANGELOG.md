@@ -3,6 +3,28 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow
 [Semantic Versioning](https://semver.org). Each pull request that changes what a user sees adds a line here.
 
+## [1.6.0] - 2026-11-29
+
+A new look, chosen by the owner from three designs ("Big buttons").
+
+### Added
+
+- **Light and dark, by choice.** The app is light unless dark is chosen, with the button at the foot of the side bar (at
+  the top on a phone). The choice is kept in the browser. The device's own setting is no longer followed.
+- **The app notes which route files you shared or saved**, so *Home* and *Send routes* say how many are still to send,
+  and when a route has changed since you sent it. (It cannot know whether a file arrived.)
+
+### Changed
+
+- **Home** is a greeting and four big buttons (*See the plan*, *Send routes*, *Read reports*, *Add cases*), each saying
+  where things stand; then what needs attention, and the day's technicians with a mark for each reported visit. The small
+  timetable, the coming days and the case counts are gone from it (see *Plan* and *Cases*).
+- **Plan** is in four tabs: *Timetable*, *Map*, *Send routes*, *Reports*.
+- **Set-up** shows one section at a time.
+- **Look:** white side bar, near-black for where you are, soft colours, larger corners, the device's own font for text.
+  On a computer there is no top bar; the language chooser is at the foot of the side bar.
+- *Share route pack* is now **Send route**, and a route pack is called a route file.
+
 ## [1.5.3] - 2026-11-29
 
 ### Changed

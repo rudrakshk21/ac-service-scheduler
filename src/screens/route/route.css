@@ -30,6 +30,10 @@
 
 /* The share and export panel under the board. */
 .share-panel { margin-top: 24px; }
+/* What is known about a route: sent, changed since, or not yet. */
+.share-state { display: block; font-size: 0.875rem; color: var(--ink-soft); }
+.share-state.sent { color: var(--ok); }
+.share-state.changed { color: var(--warn); }
 .share-row {
   display: flex;
   flex-wrap: wrap;

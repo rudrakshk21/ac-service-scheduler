@@ -1,27 +1,36 @@
 /*
-  The tokens every screen uses (design: docs/superpowers/specs/2026-11-28-ui-refresh-design.md).
-  Frost pages and white surfaces, a petrol rail, coolant teal for actions and for where you are. The six work-type colours
-  follow refrigerant gas cylinders and are checked for colour-vision differences and text contrast in both themes.
+  The tokens every screen uses (design: docs/superpowers/specs/2026-11-29-big-buttons-design.md). Light unless dark has
+  been chosen (data-theme="dark" on the page). Near-white pages and white cards, near-black for where you are and for the
+  main action, blue for links and the keyboard's ring. The six work-type colours follow refrigerant gas cylinders and are
+  checked for colour-vision differences and text contrast in both themes.
 */
 :root {
-  color-scheme: light dark;
-  --paper: #eef4f5;
+  color-scheme: light;
+  --paper: #f6f7fb;
   --surface: #ffffff;
-  --surface-2: #f5f9fa;
-  --ink: #0f252d;
-  --ink-soft: #46606a;
-  --line: #d2e0e4;
-  --line-strong: #8ba6ae;
-  --accent: #0a6c7d;
+  --surface-2: #eef1f7;
+  --ink: #111827;
+  --ink-soft: #4b5775;
+  --line: #e2e6ef;
+  --line-strong: #8791a8;
+  --accent: #111827;
   --on-accent: #ffffff;
-  --accent-soft: #dcf0f3;
-  --rail: #0e2a33;
-  --rail-ink: #cfe4e9;
-  --rail-line: #214550;
-  --rail-hover: #16404c;
-  --ok: #187a52;
-  --warn: #8a5a00;
+  --accent-soft: #eaeef6;
+  --link: #1d4ed8;
+  --ok: #0f766e;
+  --warn: #8a4f00;
+  --warn-bg: #fff6e4;
+  --warn-line: #efcd92;
   --bad: #b0285a;
+  /* The big tiles: a soft ground, and text of the same hue that reads on it. */
+  --blue: #1d4ed8;
+  --blue-bg: #e3edff;
+  --teal: #0f6b63;
+  --teal-bg: #d9f4ef;
+  --amber: #854d00;
+  --amber-bg: #ffeed3;
+  --violet: #7e22ce;
+  --violet-bg: #f1e5ff;
   --w0: #187a52;
   --w1: #2468b5;
   --w2: #b0285a;
@@ -29,46 +38,53 @@
   --w4: #6f46bd;
   --w5: #00809c;
   --on-work: #ffffff;
-  --travel: #8fa6ae;
-  --r-s: 8px;
-  --r-m: 12px;
-  --r-l: 18px;
-  --lift: 0 1px 2px rgba(15, 37, 45, 0.07), 0 10px 28px -18px rgba(15, 37, 45, 0.35);
-  font-family: 'Bricolage Grotesque Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --travel: #94a0b8;
+  --r-s: 12px;
+  --r-m: 18px;
+  --r-l: 22px;
+  --lift: 0 1px 2px rgba(17, 24, 39, 0.05), 0 12px 32px -22px rgba(17, 24, 39, 0.35);
+  --font-title: 'Bricolage Grotesque Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
   font-size: 16px;
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #0a161b;
-    --surface: #11232a;
-    --surface-2: #162c34;
-    --ink: #e6f1f3;
-    --ink-soft: #a0b9c1;
-    --line: #23414a;
-    --line-strong: #53757f;
-    --accent: #62c9da;
-    --on-accent: #05222a;
-    --accent-soft: #12363f;
-    --rail: #06141a;
-    --rail-ink: #b9d3d9;
-    --rail-line: #1b3a44;
-    --rail-hover: #10303a;
-    --ok: #3fbf86;
-    --warn: #d9a03a;
-    --bad: #ee7a9d;
-    --w0: #2fa673;
-    --w1: #4a8ad8;
-    --w2: #d85a82;
-    --w3: #bd861c;
-    --w4: #9173d9;
-    --w5: #14a0a8;
-    --on-work: #08141a;
-    --travel: #5f7a83;
-    --lift: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 30px -18px rgba(0, 0, 0, 0.7);
-  }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #0f1218;
+  --surface: #181c25;
+  --surface-2: #212735;
+  --ink: #eef1f7;
+  --ink-soft: #a9b3c7;
+  --line: #2b3242;
+  --line-strong: #667291;
+  --accent: #eef1f7;
+  --on-accent: #111827;
+  --accent-soft: #262d3d;
+  --link: #8ab4ff;
+  --ok: #5fd3b5;
+  --warn: #f5c168;
+  --warn-bg: #2f2410;
+  --warn-line: #6b5223;
+  --bad: #ee7a9d;
+  --blue: #a8c5ff;
+  --blue-bg: #1a2745;
+  --teal: #7fe0cf;
+  --teal-bg: #10302c;
+  --amber: #f6c675;
+  --amber-bg: #342610;
+  --violet: #d9b4ff;
+  --violet-bg: #2c1c40;
+  --w0: #2fa673;
+  --w1: #4a8ad8;
+  --w2: #d85a82;
+  --w3: #bd861c;
+  --w4: #9173d9;
+  --w5: #14a0a8;
+  --on-work: #08141a;
+  --travel: #6b7794;
+  --lift: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 34px -20px rgba(0, 0, 0, 0.75);
 }
 
 *,
@@ -101,6 +117,7 @@ figure {
 h1,
 h2,
 h3 {
+  font-family: var(--font-title);
   letter-spacing: -0.012em;
   text-wrap: balance;
 }
@@ -120,10 +137,10 @@ textarea {
 }
 
 a {
-  color: var(--accent);
+  color: var(--link);
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--link);
   outline-offset: 2px;
 }

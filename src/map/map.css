@@ -11,18 +11,16 @@
   --on-map: #ffffff;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --t0: #5b9be6;
-    --t1: #e8923c;
-    --t2: #a58bea;
-    --t3: #3dbdc4;
-    --t4: #ee6f95;
-    --t5: #d4c04a;
-    --t6: #c99371;
-    --t7: #86c460;
-    --on-map: #0b1519;
-  }
+:root[data-theme='dark'] {
+  --t0: #5b9be6;
+  --t1: #e8923c;
+  --t2: #a58bea;
+  --t3: #3dbdc4;
+  --t4: #ee6f95;
+  --t5: #d4c04a;
+  --t6: #c99371;
+  --t7: #86c460;
+  --on-map: #0b1519;
 }
 
 .map-c0 { --c: var(--t0); }
