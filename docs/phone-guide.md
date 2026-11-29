@@ -76,27 +76,31 @@ send the report first.
 
 ### Finding your way
 
-The app opens on **Home**: the next working day (its visits, and one thin line for each technician), the coming days,
-what **needs attention**, the latest reports and the number of cases in each state. Tap an entry to go where it is dealt
-with. The other screens are **Plan**, **Cases** (the imported cases), **Import** and **Route**, in a bar along the bottom
-of a phone or a side bar on a computer; **Set-up** is the button at the top right of a phone and the foot of the side
-bar. On **Plan**, the buttons **Board**, **Map**, **Share** and **Reports** jump to that part of the screen.
+The app opens on **Home**: a greeting and four big buttons, **See the plan**, **Send routes**, **Read reports** and
+**Add cases**, each saying where things stand. Under them is what **needs attention** (tap an entry to go where it is
+dealt with) and the technicians of the next working day, with a mark for each visit reported. The other screens are
+**Plan**, **Cases** (the imported cases), **Import** and **Route**, in a bar along the bottom of a phone or a side bar on
+a computer. **Set-up**, the language and **Dark mode** are at the foot of the side bar on a computer, and at the top of a
+phone. **Plan** has four tabs: **Timetable**, **Map**, **Send routes** and **Reports**.
 
 ### Sending routes
 
-1. In **Plan**, choose the day. The map under the board shows **one technician's route at a time**: pick the technician
-   from the list above it, or step through them with **Previous** and **Next**. **All technicians (places only)** shows
-   every place once with the number of stops there, without routes; tap a place to see who goes there. With more than
-   eight technicians, **Find a technician** (above the board) shows only the names that match, on the board and in
-   *Share and export*; when one name is left the map shows that route. In a technician's opened stops, **Show on the map**
-   takes you to their route.
-2. Under **Share and export**, find the technician. **Share route pack** tries the phone's share sheet first (on a computer,
-   or when the browser refuses the file, it saves the file to Downloads instead). Send the file to the technician by any
-   means. If the share sheet did not open, the file is in **Downloads**: in Telegram or WhatsApp tap the paperclip,
-   choose **Document** (or **File**) and pick it from Downloads. A `.json` or `.txt` file both open in the **Route** tab.
-3. **Route sheet** opens a print page for that technician and day. Use the browser's print dialog; on Android it also
+1. In **Plan**, choose the day. The **Map** tab shows **one technician's route at a time**: pick the technician from the
+   list above it, or step through them with **Previous** and **Next**. **All technicians (places only)** shows every
+   place once with the number of stops there, without routes; tap a place to see who goes there. In a technician's opened
+   stops on the **Timetable** tab, **Show on the map** takes you to their route. With more than eight technicians,
+   **Find a technician** shows only the names that match, on the timetable and under **Send routes**; when one name is
+   left the map shows that route.
+2. Under **Send routes**, find the technician and press **Send route**. It tries the phone's share sheet first (on a
+   computer, or when the browser refuses the file, it saves the file to Downloads instead). Send the file to the
+   technician by any means. If the share sheet did not open, the file is in **Downloads**: in Telegram or WhatsApp tap
+   the paperclip, choose **Document** (or **File**) and pick it from Downloads. A `.json` or `.txt` file both open in
+   **Route**.
+3. The app notes each route you shared or saved, and shows how many are still to send. *Changed since you sent it* means
+   the plan now gives that technician other visits: send it again. The app cannot know whether a file arrived.
+4. **Route sheet** opens a print page for that technician and day. Use the browser's print dialog; on Android it also
    offers **Save as PDF**.
-4. **Excel file, all tables** and **CSV files, one table at a time** export the schedule, the day routes, the cases not
+5. **Excel file, all tables** and **CSV files, one table at a time** export the schedule, the day routes, the cases not
    planned, a summary, the change log and the reports from technicians.
 
 Make a new route file whenever you change anything that affects the plan, and tell the technician to open it.
@@ -104,7 +108,7 @@ Make a new route file whenever you change anything that affects the plan, and te
 ### Collecting reports
 
 Technicians send a **report file** back (see *Report your visits* above). Save the files you receive on the computer or
-phone you plan with, then, in **Plan**, under *Reports from technicians*:
+phone you plan with, then, in **Plan**, on the **Reports** tab:
 
 1. **Open report files** and pick all of them at once. Files that cannot be used are listed with the reason, and the
    rest are read anyway. Opening the same file twice changes nothing, and for a case reported more than once the newest
@@ -136,14 +140,14 @@ button. The page never reloads by itself, so an import in progress is not lost. 
 ### Your data and backups
 
 Your cases, technicians and settings live only in the browser you used. A browser can clear its stored data when the
-phone runs low on space or when its data is cleared by hand. To be safe, open **Set-up**, then *Your data and files*, and
+phone runs low on space or when its data is cleared by hand. To be safe, open **Set-up**, then *Files and data*, and
 **Save a backup** now and then. After 14 days without a backup the app reminds you. **Restore a backup** brings
 everything back, on the same phone or another. The backup contains your case data: keep it private.
 
 ### Keeping finished work for a limited time
 
-By default finished cases and reports stay until you delete them. If you do not need them for long, open **Set-up**, *Your
-data and files*, **Keep finished work for**, and choose 30 days, 90 days, 180 days or 1 year. The app first shows how many
+By default finished cases and reports stay until you delete them. If you do not need them for long, open **Set-up**,
+*Files and data*, **Keep finished work for**, and choose 30 days, 90 days, 180 days or 1 year. The app first shows how many
 reports would go right away and asks you to confirm; after that it removes finished cases and old reports by itself when
 their time has passed, and tells you with a notice at the top of the screen. Save a backup first if you may need them
 later, and close the cases in your own system as well: a case that your system still lists as open comes back as a new
@@ -151,7 +155,7 @@ case at the next import. The full explanation is in [privacy.md](privacy.md).
 
 ## Language
 
-The language chooser is at the top of every screen. English is complete. The Hindi translation is a draft that a Hindi
+The language chooser is at the foot of the side bar on a computer, and at the top of the screen on a phone. English is complete. The Hindi translation is a draft that a Hindi
 speaker has not yet read; treat its wording with care. Adding a language needs no code: see
 [`src/i18n/README.md`](../src/i18n/README.md).
 
@@ -187,6 +191,10 @@ deleting all data, and an accessibility audit (axe-core, WCAG 2.2 AA) with no fi
 The new home screen and navigation (1.5.0) were checked in Chrome on a computer at phone and wide widths, light and
 dark, in English, Hindi and the long-text and right-to-left test languages, with an accessibility audit of every screen
 and with the server stopped.
+
+The 1.6.0 look (four big buttons, tabs, light and dark) was checked in Chrome-based browsers at phone and wide widths,
+light and dark, in English, Hindi and the long-text and right-to-left test languages, with an accessibility audit of
+every screen, tab and section, printing to PDF, and with the server stopped. It has not yet been tried on a real phone.
 
 Tried on a real phone with a Windows laptop for the coordinator (version 1.5.2, 2026-11-29): a route file sent from the
 laptop and opened on the phone, its card on the home screen, *Open in maps*, opening with no connection, reporting

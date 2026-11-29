@@ -4,6 +4,7 @@ import { dayNumber } from '../../engine/calendar'
 import { formatNumber, localeCode, t, tn, type PluralKey } from '../../i18n'
 import { intlLocale } from '../../i18n/locales'
 import { starterSite } from '../../intake/site/starter'
+import { isoOf } from '../../share/dates'
 import { watchDay } from '../../share/dayWatch'
 import { plannedRoutes, type RoutePack } from '../../share/routePack'
 import { openIndexedStore } from '../../workspace/db'
@@ -16,6 +17,7 @@ import { askForDay, askForDemo, askForPart, askForRoute, askForSection, askForSt
 import { longDate } from '../route/format'
 import { loadPacks } from '../route/packStore'
 import { useToday } from '../useToday'
+import { dayState } from './dayState'
 import { attention, greetingFor, isNewcomer, latestReports, routeToShow, setupSteps, technicianDay, toSend, type Attention, type StepId, type TechDay } from './homeData'
 import './home.css'
 
@@ -134,7 +136,7 @@ export default function HomeScreen() {
    */
   function centre() {
     const first = result === null ? undefined : daysWithVisits(result)[0]
-    const iso = first === undefined ? undefined : new Date(first.day * 86_400_000).toISOString().slice(0, 10)
+    const iso = first === undefined ? undefined : isoOf(first.day)
     const isToday = first !== undefined && first.day === dayNumber(today)
     const dayName = first === undefined ? '' : `${dayLabel(first.day).weekday} ${dayLabel(first.day).date}`
     const rows = input === null || result === null || first === undefined || iso === undefined ? [] : technicianDay(plannedRoutes(input, result, first.day), workspace.reports, workspace.sentRoutes, iso)
@@ -256,13 +258,6 @@ function AttentionRow({ item, onBackup }: { item: Attention; onBackup: () => voi
 
 /** The technicians of the day: a dot for each visit, and one line saying what is known. */
 function People({ rows, title, onMore }: { rows: TechDay[]; title: string; onMore: () => void }) {
-  const time = new Intl.DateTimeFormat(intlLocale(localeCode()), { hour: '2-digit', minute: '2-digit' })
-  const state = (r: TechDay): string => {
-    if (r.reported > 0) return t('home.people.reported', { done: formatNumber(r.done), total: formatNumber(r.visits.length) })
-    if (r.send === 'changed') return t('home.people.changed')
-    if (r.sentRoute !== undefined) return t(`home.people.${r.sentRoute.how}`, { time: time.format(new Date(r.sentRoute.at)) })
-    return t('home.people.none')
-  }
   return (
     <section className="card people" aria-labelledby="home-people">
       <h2 id="home-people">{title}</h2>
@@ -274,7 +269,7 @@ function People({ rows, title, onMore }: { rows: TechDay[]; title: string; onMor
             <b>{r.technician}</b>
             {/* The line beside it says the same in words. */}
             <span className="dots" aria-hidden="true">{r.visits.slice(0, 10).map((v, n) => <i key={n} className={v ?? 'open'} />)}</span>
-            <span className="people-state muted">{state(r)}</span>
+            <span className="people-state muted">{dayState(r).text}</span>
           </li>
         ))}
       </ul>

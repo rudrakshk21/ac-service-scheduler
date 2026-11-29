@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { PlanInput, PlanResult } from '../../engine'
 import { dayLabel } from '../../demo/viewModel'
-import { localeCode, t, tn } from '../../i18n'
-import { intlLocale } from '../../i18n/locales'
+import { t, tn } from '../../i18n'
 import { toCsv } from '../../share/csv'
 import { buildPack, packFileName, plannedRoutes, routesOfDay, serialisePack, type RoutePack } from '../../share/routePack'
 import { shareOrDownload, type ShareOutcome } from '../../share/shareFile'
@@ -10,6 +9,7 @@ import { isoOf } from '../../share/dates'
 import { buildTables } from '../../share/tables'
 import { markRouteSent } from '../../workspace/sent'
 import type { Workspace } from '../../workspace/workspace'
+import { dayState } from '../home/dayState'
 import { technicianDay, toSend } from '../home/homeData'
 import { RouteSheet } from '../route/RouteSheet'
 import { useToday } from '../useToday'
@@ -48,14 +48,14 @@ export function ShareBar({ workspace, update, input, caseIds, planStart, result,
   const planned = useMemo(() => plannedRoutes(input, result, day), [input, result, day])
   const rows = technicianDay(planned, workspace.reports, workspace.sentRoutes, date)
   const stateOf = new Map(rows.map((r) => [r.technician, r]))
-  const time = new Intl.DateTimeFormat(intlLocale(localeCode()), { hour: '2-digit', minute: '2-digit' })
-  /** What is known about a technician's route of the day. */
-  const known = (name: string): string => {
+  /** Nothing is left to send: the route went out as it is, or its report is already in. */
+  const settled = (name: string): boolean => {
     const r = stateOf.get(name)
-    if (r === undefined) return ''
-    if (r.send === 'changed') return t('home.people.changed')
-    if (r.sentRoute !== undefined) return t(`home.people.${r.sentRoute.how}`, { time: time.format(new Date(r.sentRoute.at)) })
-    return t('home.people.none')
+    return r !== undefined && (r.send === 'sent' || r.reported > 0)
+  }
+  const known = (name: string) => {
+    const r = stateOf.get(name)
+    return r === undefined ? null : dayState(r)
   }
 
   const report = (outcome: ShareOutcome, what: string): void => {
@@ -93,7 +93,7 @@ export function ShareBar({ workspace, update, input, caseIds, planStart, result,
 
       <div className="stack-tight">
         <b>{t('share.routesOf', { day: `${label.weekday} ${label.date}` })}</b>
-        {rows.some((r) => r.planned) && <p>{toSend(rows) === 0 ? t('home.tile.send.done') : tn('home.tile.send.left', toSend(rows))}</p>}
+        {rows.some((r) => r.planned) && <p><b>{toSend(rows) === 0 ? t('home.tile.send.done') : tn('home.tile.send.left', toSend(rows))}</b></p>}
         {routes.length === 0 ? (
           <p className="muted">{all.length === 0 ? t('share.nobody') : t('plan.find.noRoutes')}</p>
         ) : (
@@ -102,11 +102,12 @@ export function ShareBar({ workspace, update, input, caseIds, planStart, result,
               <li key={r.tech} className="share-row">
                 <span>
                   <b>{r.name}</b> <span className="muted">{tn('share.visits', r.visits)}</span>
-                  <span className={`share-state ${stateOf.get(r.name)?.send ?? 'none'}`}>{known(r.name)}</span>
+                  <span className={`share-state ${known(r.name)?.kind ?? 'none'}`}>{known(r.name)?.text}</span>
                 </span>
                 <span className="row">
                   <button type="button" className="btn" disabled={busy} onClick={() => setSheet(packFor(r.tech))}>{t('share.sheet')}</button>
-                  <button type="button" className="btn" disabled={busy} onClick={() => void sendPack(r.tech)}>{t('share.pack')}</button>
+                  {/* The one still to be done stands out; a route already sent as it is can be sent again. */}
+                  <button type="button" className={settled(r.name) ? 'btn' : 'btn btn-primary'} disabled={busy} onClick={() => void sendPack(r.tech)}>{stateOf.get(r.name)?.send === 'sent' ? t('share.again') : t('share.pack')}</button>
                 </span>
               </li>
             ))}

@@ -14,10 +14,11 @@ either. A technician can open their day's route on a phone with no signal.
   `technicians.csv`, `places.csv`.
 - **Plans the work.** Skills, working hours, leave, holidays, priorities and due dates are all settings of your centre.
   Every choice comes with a reason. Switch a technician off in Set-up and the plan is made again in seconds.
-- **Says where things stand.** The home screen draws the next working day, lists what needs attention and leads to the
-  place where each thing is dealt with. On a technician's phone it shows the route first.
-- **Gets the plan out.** Print a route sheet, send a technician their **route pack** (one small file per technician
-  per day), or export everything to Excel or CSV. A technician opens the pack on their own phone, offline, with a link
+- **Starts with four big buttons.** *See the plan*, *Send routes*, *Read reports* and *Add cases*, each saying where
+  things stand; then what needs attention and the day's technicians. On a technician's phone the route comes first.
+  Light, or dark if you choose.
+- **Gets the plan out.** Print a route sheet, send a technician their **route file** (one small file per technician
+  per day), or export everything to Excel or CSV. A technician opens the file on their own phone, offline, with a link
   to each stop in their maps app.
 - **Hears back from the technician.** On the **Route** tab a technician says for each stop whether the visit was done,
   partly done or not done, why, and when, and sends a small report file back, with no connection needed to write it.
@@ -38,9 +39,9 @@ either. A technician can open their day's route on a phone with no signal.
    unless you choose to bring them in; the plan does not need them.
 3. **Plan** shows the schedule per day with a reason for each choice, what could not be planned and why, and the map.
    On a busy day, find a technician by name and jump to their route.
-4. **Share**: route sheet, route pack, Excel or CSV. The technician opens the pack in the **Route** tab.
-5. **Collect reports**: technicians send their report files back; open them in **Plan**, under *Reports from
-   technicians*.
+4. **Send** (in **Plan**, *Send routes*): route sheet, route file, Excel or CSV. The technician opens the file in
+   **Route**.
+5. **Collect reports**: technicians send their report files back; open them in **Plan**, *Reports*.
 
 Phones: [docs/phone-guide.md](docs/phone-guide.md), and the form for testing on a real phone,
 [docs/phone-test-report.md](docs/phone-test-report.md). What is stored and what is not: [docs/privacy.md](docs/privacy.md).
