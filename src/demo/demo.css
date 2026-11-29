@@ -1,16 +1,14 @@
 /* The dispatch board. Work-type colours follow refrigerant gas cylinders: green, blue, rose. */
 .page {
-  --flash: rgba(10, 108, 125, 0.16);
+  --flash: rgba(29, 78, 216, 0.14);
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
   padding: 20px 16px 48px;
 }
 
-@media (prefers-color-scheme: dark) {
-  .page {
-    --flash: rgba(98, 201, 218, 0.2);
-  }
+:root[data-theme='dark'] .page {
+  --flash: rgba(138, 180, 255, 0.22);
 }
 
 .w0 { --c: var(--w0); }

@@ -2,6 +2,8 @@
   "app.name": "AC Service Scheduler",
   "common.loading": "Loading…",
   "lang.label": "Language",
+  "theme.dark": "Dark mode",
+  "theme.light": "Light mode",
   "nav.main": "Main",
   "nav.skip": "Skip to content",
   "nav.plan": "Plan",

@@ -3,6 +3,8 @@
   "common.loading": "लोड हो रहा है…",
   "common.andMore": "और {count}।",
   "lang.label": "भाषा",
+  "theme.dark": "गहरा रंग",
+  "theme.light": "हल्का रंग",
   "nav.main": "मुख्य मेनू",
   "nav.skip": "सामग्री पर जाएँ",
   "nav.plan": "योजना",

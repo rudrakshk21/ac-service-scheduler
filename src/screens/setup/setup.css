@@ -48,7 +48,7 @@
 .switch input:checked + .track { background: var(--w0); }
 .switch input:checked + .track::after { transform: translateX(18px); }
 :root[dir='rtl'] .switch input:checked + .track::after { transform: translateX(-18px); }
-.switch input:focus-visible + .track { outline: 3px solid var(--accent); outline-offset: 2px; }
+.switch input:focus-visible + .track { outline: 3px solid var(--link); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .switch .track, .switch .track::after { transition: none; } }
 
 .danger { border-color: var(--bad); color: var(--bad); }

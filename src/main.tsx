@@ -5,6 +5,9 @@ import './index.css'
 import App from './App.tsx'
 import { initLocale } from './i18n'
 import { startPwa } from './pwa/register'
+import { startTheme } from './useTheme'
+
+startTheme()
 
 // The language is chosen (and its messages loaded) before the first screen, so no screen starts in the wrong language.
 void initLocale().then(() => {
