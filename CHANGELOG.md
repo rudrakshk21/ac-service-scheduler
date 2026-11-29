@@ -3,6 +3,17 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow
 [Semantic Versioning](https://semver.org). Each pull request that changes what a user sees adds a line here.
 
+## [1.5.3] - 2026-11-29
+
+### Changed
+
+- **A new logo:** a route from the centre to a snowflake, on the app's icon, the browser tab and the header.
+
+### Fixed
+
+- On a computer, **the side bar stays in view** while a long screen scrolls; it scrolled away with the page (also before
+  1.5.0). In a very short window it scrolls by itself.
+
 ## [1.5.2] - 2026-11-28
 
 ### Fixed
