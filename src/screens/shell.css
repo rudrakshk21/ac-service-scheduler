@@ -160,12 +160,14 @@
   .shell-nav {
     grid-area: nav;
     position: sticky;
-    top: 0;
-    inset: auto;
+    /* All sides in one line: a `top` followed by `inset: auto` is set back to auto, and the rail scrolls away. */
+    inset: 0 auto auto;
     align-self: stretch;
     display: flex;
     flex-direction: column;
     height: 100vh;
+    /* In a window shorter than the rail, the rail scrolls by itself, so that every destination stays in reach. */
+    overflow-y: auto;
     padding: 14px 12px;
     background: var(--rail);
     border: 0;
