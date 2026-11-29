@@ -182,16 +182,19 @@ and limits, is [phone-test-report.md](phone-test-report.md).
 Visit reports (added in 1.1.0) were checked in Chrome on a computer at 320 px, in light and dark, in English and Hindi:
 entering visits, closing and reopening the app, making the report file, opening several report files at once including
 a damaged one and an older report of the same case, marking cases done, the Excel and CSV tables, removing reports and
-deleting all data, and an accessibility audit (axe-core, WCAG 2.2 AA) with no findings. **They have not yet been tried on
-a real phone**: the share sheet may refuse a `.json` file as it did for the route file, in which case the app offers a
-`.txt` file and then a download.
+deleting all data, and an accessibility audit (axe-core, WCAG 2.2 AA) with no findings.
 
 The new home screen and navigation (1.5.0) were checked in Chrome on a computer at phone and wide widths, light and
 dark, in English, Hindi and the long-text and right-to-left test languages, with an accessibility audit of every screen
-and with the server stopped. They have not yet been tried on a real phone.
+and with the server stopped.
+
+Tried on a real phone with a Windows laptop for the coordinator (version 1.5.2, 2026-11-29): a route file sent from the
+laptop and opened on the phone, its card on the home screen, *Open in maps*, opening with no connection, reporting
+visits and keeping them after closing the app, the report sent back and opened on the laptop, marking cases done, and
+the warning for an out-of-date route. The tester reported that all of it worked; whether the share sheet opened or the
+files were saved to Downloads was not noted.
 
 **Not yet checked, and worth doing before relying on it in the field:** Samsung Internet and Firefox on Android; using it
-with TalkBack; Safari on an iPhone, which this guide only mentions; sending a report from a phone to the coordinator's
-computer; and a route file handed from one phone to another.
+with TalkBack; Safari on an iPhone, which this guide only mentions; and a route file handed from one phone to another.
 Planning of 300 cases felt instant on the phone tested; the 2,000-case size has been timed only on a laptop (about a
 second), not on a phone.

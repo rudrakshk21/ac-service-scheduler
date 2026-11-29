@@ -52,9 +52,10 @@
 @media (max-width: 400px) { .brand { font-size: 0.9375rem; } }
 .brand-mark { flex: 0 0 auto; width: 32px; height: 32px; }
 .mark-ground { fill: #0e2a33; }
-.mark-a { fill: #3fbf86; }
-.mark-b { fill: #5b9be6; }
-.mark-c { fill: #ee6f95; }
+.mark-route, .mark-flake { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.mark-route { stroke: #eef7f8; stroke-width: 5; }
+.mark-start { fill: #2fa673; }
+.mark-flake { stroke: #6fd3e3; stroke-width: 3; }
 /* On the rail, which has the ground's colour, a faint edge keeps the mark's square. */
 .rail-brand .mark-ground { stroke: #3a6572; stroke-width: 3; }
 

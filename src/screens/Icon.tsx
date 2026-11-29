@@ -22,14 +22,14 @@ export function Icon({ name }: { name: IconName }) {
   )
 }
 
-/** The app's mark, the same drawing as its icon on a phone: three technician lanes on a dark square. */
+/** The app's mark, the same drawing as its icon on a phone: a route from the centre to a snowflake. */
 export function BrandMark() {
   return (
     <svg className="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <rect className="mark-ground" width="64" height="64" rx="12" />
-      <rect className="mark-a" x="10" y="14" width="30" height="9" rx="3" />
-      <rect className="mark-b" x="26" y="28" width="28" height="9" rx="3" />
-      <rect className="mark-c" x="14" y="42" width="34" height="9" rx="3" />
+      <rect className="mark-ground" width="64" height="64" rx="14" />
+      <path className="mark-route" d="M16 48.5H36.5a7.75 7.75 0 0 0 0-15.5H25a7.75 7.75 0 0 1 0-15.5h4.5" />
+      <circle className="mark-start" cx="15.5" cy="48.5" r="5.5" />
+      <path className="mark-flake" d="M44.5 18V8.5M46.62 10.37 44.5 12.49 42.38 10.37M44.5 18 52.73 13.25M52.17 16.02 49.27 15.25 50.05 12.35M44.5 18 52.73 22.75M50.05 23.65 49.27 20.75 52.17 19.98M44.5 18V27.5M42.38 25.63 44.5 23.51 46.62 25.63M44.5 18 36.27 22.75M36.83 19.98 39.73 20.76 38.95 23.65M44.5 18 36.27 13.25M38.95 12.35 39.73 15.25 36.83 16.02" />
     </svg>
   )
 }
