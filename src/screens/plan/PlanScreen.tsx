@@ -208,7 +208,7 @@ export default function PlanScreen() {
 
           <DayMap input={input} result={result} day={day} chosen={mapChoice} onChoose={setMapChoice} />
 
-          <ShareBar workspace={workspace} input={input} caseIds={prepared.caseIds} planStart={prepared.planStart} result={result} day={day} busy={busy} visible={visible} />
+          <ShareBar workspace={workspace} update={update} input={input} caseIds={prepared.caseIds} planStart={prepared.planStart} result={result} day={day} busy={busy} visible={visible} />
 
           <ReportsPanel workspace={workspace} update={update} input={input} result={result} day={day} />
         </>

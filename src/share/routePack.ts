@@ -76,6 +76,17 @@ export function routesOfDay(input: PlanInput, result: PlanResult, day: number): 
     .map((r) => ({ tech: r.tech, name: input.technicians[r.tech].name, visits: r.stops.length }))
 }
 
+/** The routes of a day as the technicians' names and their case numbers in visit order. */
+export function plannedRoutes(input: PlanInput, result: PlanResult, day: number): { technician: string; caseIds: string[] }[] {
+  return routesOfDay(input, result, day).map(({ tech, name }) => ({
+    technician: name,
+    caseIds: result.scheduled
+      .filter((s) => s.tech === tech && s.day === day)
+      .sort((a, b) => a.visit - b.visit)
+      .map((s) => s.id),
+  }))
+}
+
 export function serialisePack(pack: RoutePack): string {
   return JSON.stringify(pack, null, 2) + '\n'
 }

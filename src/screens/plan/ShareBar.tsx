@@ -1,12 +1,16 @@
 import { useMemo, useState } from 'react'
 import type { PlanInput, PlanResult } from '../../engine'
 import { dayLabel } from '../../demo/viewModel'
-import { t, tn } from '../../i18n'
+import { localeCode, t, tn } from '../../i18n'
+import { intlLocale } from '../../i18n/locales'
 import { toCsv } from '../../share/csv'
-import { buildPack, packFileName, routesOfDay, serialisePack, type RoutePack } from '../../share/routePack'
+import { buildPack, packFileName, plannedRoutes, routesOfDay, serialisePack, type RoutePack } from '../../share/routePack'
 import { shareOrDownload, type ShareOutcome } from '../../share/shareFile'
+import { isoOf } from '../../share/dates'
 import { buildTables } from '../../share/tables'
+import { markRouteSent } from '../../workspace/sent'
 import type { Workspace } from '../../workspace/workspace'
+import { technicianDay, toSend } from '../home/homeData'
 import { RouteSheet } from '../route/RouteSheet'
 import { useToday } from '../useToday'
 import '../route/route.css'
@@ -17,6 +21,7 @@ const FILE_STEM = { schedule: 'schedule', dayRoutes: 'day-routes', notPlanned: '
 
 interface Props {
   workspace: Workspace
+  update: (change: (w: Workspace) => Workspace) => void
   input: PlanInput
   caseIds: string[]
   planStart: string
@@ -30,7 +35,7 @@ interface Props {
 }
 
 /** Export of the whole plan, and for the chosen day a route sheet or a route pack file per technician. */
-export function ShareBar({ workspace, input, caseIds, planStart, result, day, busy, visible }: Props) {
+export function ShareBar({ workspace, update, input, caseIds, planStart, result, day, busy, visible }: Props) {
   const today = useToday()
   const [sheet, setSheet] = useState<RoutePack | null>(null)
   const [status, setStatus] = useState('')
@@ -38,6 +43,20 @@ export function ShareBar({ workspace, input, caseIds, planStart, result, day, bu
   const all = useMemo(() => routesOfDay(input, result, day), [input, result, day])
   const routes = visible === undefined ? all : all.filter((r) => visible(r.tech))
   const label = dayLabel(day)
+
+  const date = isoOf(day)
+  const planned = useMemo(() => plannedRoutes(input, result, day), [input, result, day])
+  const rows = technicianDay(planned, workspace.reports, workspace.sentRoutes, date)
+  const stateOf = new Map(rows.map((r) => [r.technician, r]))
+  const time = new Intl.DateTimeFormat(intlLocale(localeCode()), { hour: '2-digit', minute: '2-digit' })
+  /** What is known about a technician's route of the day. */
+  const known = (name: string): string => {
+    const r = stateOf.get(name)
+    if (r === undefined) return ''
+    if (r.send === 'changed') return t('home.people.changed')
+    if (r.sentRoute !== undefined) return t(`home.people.${r.sentRoute.how}`, { time: time.format(new Date(r.sentRoute.at)) })
+    return t('home.people.none')
+  }
 
   const report = (outcome: ShareOutcome, what: string): void => {
     setStatus(outcome === 'shared' ? t('share.shared', { what }) : outcome === 'downloaded' ? t('share.saved', { what }) : '')
@@ -60,7 +79,12 @@ export function ShareBar({ workspace, input, caseIds, planStart, result, day, bu
     const name = packFileName(pack)
     // Chrome on Android refuses .json in the share sheet but takes plain text; the Route tab opens either.
     const asText = { fileName: name.replace(/\.json$/i, '.txt'), type: 'text/plain' }
-    report(await shareOrDownload(name, serialisePack(pack), 'application/json', asText), t('share.what.pack', { name: pack.technician }))
+    const outcome = await shareOrDownload(name, serialisePack(pack), 'application/json', asText)
+    report(outcome, t('share.what.pack', { name: pack.technician }))
+    // A share sheet that was closed sent nothing.
+    if (outcome === 'cancelled') return
+    const sent = { date: pack.date, technician: pack.technician, caseIds: pack.stops.map((s) => s.caseId), at: new Date().toISOString(), how: outcome === 'shared' ? ('shared' as const) : ('saved' as const) }
+    update((w) => markRouteSent(w, sent, today))
   }
 
   return (
@@ -69,13 +93,17 @@ export function ShareBar({ workspace, input, caseIds, planStart, result, day, bu
 
       <div className="stack-tight">
         <b>{t('share.routesOf', { day: `${label.weekday} ${label.date}` })}</b>
+        {rows.some((r) => r.planned) && <p>{toSend(rows) === 0 ? t('home.tile.send.done') : tn('home.tile.send.left', toSend(rows))}</p>}
         {routes.length === 0 ? (
           <p className="muted">{all.length === 0 ? t('share.nobody') : t('plan.find.noRoutes')}</p>
         ) : (
           <ul className="stack-tight" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
             {routes.map((r) => (
               <li key={r.tech} className="share-row">
-                <span><b>{r.name}</b> <span className="muted">{tn('share.visits', r.visits)}</span></span>
+                <span>
+                  <b>{r.name}</b> <span className="muted">{tn('share.visits', r.visits)}</span>
+                  <span className={`share-state ${stateOf.get(r.name)?.send ?? 'none'}`}>{known(r.name)}</span>
+                </span>
                 <span className="row">
                   <button type="button" className="btn" disabled={busy} onClick={() => setSheet(packFor(r.tech))}>{t('share.sheet')}</button>
                   <button type="button" className="btn" disabled={busy} onClick={() => void sendPack(r.tech)}>{t('share.pack')}</button>

@@ -1,5 +1,6 @@
 import { formatNumber, t, tn } from '../i18n'
 import { useWorkspace } from '../workspace/useWorkspace'
+import { askForSection } from './requests'
 
 /**
  * Said once, and kept until dismissed: the retention period the person chose removed something on its own, for example
@@ -16,7 +17,7 @@ export function RetentionNotice() {
   return (
     <p className="banner row" role="status">
       <span>{t('retention.notice', { what, days: formatNumber(removed.days) })}</span>
-      <a className="btn" href="#/setup">{t('retention.openSetup')}</a>
+      <a className="btn" href="#/setup" onClick={() => askForSection('set-data')}>{t('retention.openSetup')}</a>
       <button type="button" className="btn" onClick={dismissRemoved}>{t('retention.ok')}</button>
     </p>
   )
