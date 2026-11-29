@@ -144,16 +144,17 @@ export default function HomeScreen() {
     const reported = rows.filter((r) => r.reported > 0).length
     const latest = latestReports(workspace.reports)
     const waiting = planning ? t('plan.planning') : t('home.tile.none')
-    const open = (part: 'plan-board' | 'plan-share' | 'plan-reports') => () => {
+    /** Opens the plan on that day: at its top, or at the tab and part that deal with the thing. */
+    const open = (part?: 'plan-share' | 'plan-reports') => () => {
       if (first !== undefined) askForDay(first.day)
-      askForPart(part)
+      if (part !== undefined) askForPart(part)
     }
 
     return (
       <>
         <ul className="tiles">
           <li>
-            <Tile tone="blue" icon="plan" title={t('home.tile.plan')} href="#/plan" onClick={open('plan-board')}
+            <Tile tone="blue" icon="plan" title={t('home.tile.plan')} href="#/plan" onClick={open()}
               note={first === undefined ? (!prepared.ok ? prepared.title : waiting) : isToday ? t('home.tile.plan.today', { visits: tn('plan.visits', first.visits) }) : t('home.tile.plan.day', { visits: tn('plan.visits', first.visits), day: dayName })} />
           </li>
           <li>

@@ -117,7 +117,8 @@ details.options .grid { display: grid; gap: 12px; padding-top: 8px; }
 .group-title { font-size: 1rem; font-weight: 700; margin-top: 8px; }
 
 .valuerow { display: grid; gap: 8px; }
-.valuerow.open { border-inline-start: 4px solid var(--warn); }
+/* A whole border: a bar on one side bends with the card's round corners. */
+.valuerow.open { border: 2px solid var(--warn); }
 .valuerow .source { font-weight: 600; overflow-wrap: anywhere; }
 
 @media (min-width: 760px) {

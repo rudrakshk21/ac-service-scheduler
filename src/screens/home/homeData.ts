@@ -113,22 +113,23 @@ export interface TechDay {
 }
 
 /**
- * The technicians of a day: those the plan gives visits, in the plan's order, then those who have only reports. A reported
- * visit that has left the plan (a case marked done, say) is still counted for the technician who reported it.
+ * The technicians of a day: those the plan gives visits, in the plan's order, then those who have only reports. A report
+ * counts for the technician who made it: the plan made now may give that case to someone else, or no longer hold it
+ * (a case marked done, say), and the visit still counts for the one who reported it.
  */
 export function technicianDay(planned: { technician: string; caseIds: string[] }[], reports: StoredReport[], sent: SentRoute[], date: string): TechDay[] {
-  const ofDay = reports.filter((r) => r.date === date)
-  const byCase = new Map(ofDay.map((r) => [r.caseId, r]))
-  const inPlan = new Set(planned.flatMap((p) => p.caseIds))
-  const extra = new Map<string, StoredReport[]>()
-  for (const r of ofDay) {
-    if (inPlan.has(r.caseId)) continue
-    const list = extra.get(r.technician)
-    if (list === undefined) extra.set(r.technician, [r])
-    else list.push(r)
+  /** For each technician who reported on the day: how each of their cases went. */
+  const reportedBy = new Map<string, Map<string, Status>>()
+  for (const r of reports) {
+    if (r.date !== date) continue
+    const own = reportedBy.get(r.technician)
+    if (own === undefined) reportedBy.set(r.technician, new Map([[r.caseId, r.status]]))
+    else own.set(r.caseId, r.status)
   }
   const row = (technician: string, caseIds: string[], inThePlan: boolean): TechDay => {
-    const visits = [...caseIds.map((id) => byCase.get(id)?.status ?? null), ...(extra.get(technician) ?? []).map((r) => r.status)]
+    const own = reportedBy.get(technician) ?? new Map<string, Status>()
+    const listed = new Set(caseIds)
+    const visits = [...caseIds.map((id) => own.get(id) ?? null), ...[...own].filter(([id]) => !listed.has(id)).map(([, status]) => status)]
     const { state, route } = inThePlan ? sendState(sent, date, technician, caseIds) : { state: 'none' as const, route: undefined }
     return {
       technician,
@@ -143,7 +144,7 @@ export function technicianDay(planned: { technician: string; caseIds: string[] }
   const named = new Set(planned.map((p) => p.technician))
   return [
     ...planned.map((p) => row(p.technician, p.caseIds, true)),
-    ...[...extra.keys()].filter((name) => !named.has(name)).sort((a, b) => a.localeCompare(b)).map((name) => row(name, [], false)),
+    ...[...reportedBy.keys()].filter((name) => !named.has(name)).sort((a, b) => a.localeCompare(b)).map((name) => row(name, [], false)),
   ]
 }
 

@@ -3,6 +3,19 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow
 [Semantic Versioning](https://semver.org). Each pull request that changes what a user sees adds a line here.
 
+## [1.6.1] - 2026-11-29
+
+### Fixed
+
+Found by a review of 1.6.0 on the live site.
+
+- **A report counts for the technician who made it.** When the plan had since given that case to someone else, the other
+  technician was shown as having reported, and their route was no longer counted as to send.
+- **See the plan** on Home opens the Plan screen at its top; it opened halfway down on a phone.
+- The **Set-up** button of the notice about removed old work now opens *Files and data* also when Set-up is open already.
+- *Back to my plan* above the demo sits at the start of the page, and a word still to be matched on Import is marked with
+  a whole border.
+
 ## [1.6.0] - 2026-11-29
 
 A new look, chosen by the owner from three designs ("Big buttons").
