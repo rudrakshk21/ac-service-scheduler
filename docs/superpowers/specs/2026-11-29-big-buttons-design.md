@@ -75,3 +75,10 @@ subject; the app looks like the picture the owner chose.
   and empty); the flows above in the built app, the route sheet on one printed page, offline after one visit, Home with
   300 technicians (eight shown, under 150 elements, back in about 0.3 s), no security-policy violations.
 - **Not checked:** a real phone, a screen reader.
+
+## 10. The first day (1.7.0)
+
+Walking through an empty app with the practice files showed what a real centre meets first: the starting base is far
+from every case. Home now moves it with one button and does not count the cases that this alone leaves out; Plan shows
+only that. An import ends with the next step. Home lists the technicians still to be sent first (each keeps its colour)
+and names their circles by number or initials.

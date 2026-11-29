@@ -82,8 +82,9 @@ export function attention(w: Workspace, facts: PlanFacts, today: string): Attent
   const unfinished = w.reports.filter((r) => r.date === latest?.date && r.status !== 'done' && open.has(r.caseId)).length
   const backup = backupDue(w, today)
   const all: Attention[] = [
-    { id: 'baseFar', count: facts.baseFar ? 1 : 0, tone: 'act', href: '#/plan' },
-    { id: 'notPlanned', count: facts.notPlanned, tone: 'act', href: '#/plan', part: 'plan-left-out' },
+    // A far base is moved where this is said, and it alone is why cases are left out: they are not counted beside it.
+    { id: 'baseFar', count: facts.baseFar ? 1 : 0, tone: 'act', href: null },
+    { id: 'notPlanned', count: facts.baseFar ? 0 : facts.notPlanned, tone: 'act', href: '#/plan', part: 'plan-left-out' },
     { id: 'review', count: inState('review'), tone: 'act', href: '#/data' },
     { id: 'noPlace', count: facts.noPlace, tone: 'act', href: '#/data' },
     { id: 'notDone', count: unfinished, tone: 'act', href: '#/plan', part: 'plan-reports' },
@@ -146,6 +147,31 @@ export function technicianDay(planned: { technician: string; caseIds: string[] }
     ...planned.map((p) => row(p.technician, p.caseIds, true)),
     ...[...reportedBy.keys()].filter((name) => !named.has(name)).sort((a, b) => a.localeCompare(b)).map((name) => row(name, [], false)),
   ]
+}
+
+/** The first letter of a word as a reader sees it: with its vowel sign, in scripts that have them. */
+const letter = (word: string): string =>
+  typeof Intl.Segmenter === 'function' ? (new Intl.Segmenter().segment(word)[Symbol.iterator]().next().value?.segment ?? '') : ([...word][0] ?? '')
+
+/**
+ * The letters in a technician's circle: the number that ends a name like "Technician 07", or else the first letters of the
+ * first and the last word.
+ */
+export function initials(name: string): string {
+  const words = name.split(/\s+/).filter((w) => w !== '')
+  const last = words.at(-1)
+  if (last === undefined) return ''
+  if (/^\d+$/.test(last)) return last.slice(-3)
+  return (words.length > 1 ? letter(words[0]) + letter(last) : letter(last)).toLocaleUpperCase()
+}
+
+/**
+ * The technicians in the order Home lists them: those still to be sent first, then those whose report is awaited, then
+ * those who have reported. Each keeps its place in the plan, which also gives it its colour.
+ */
+export function peopleOrder(rows: TechDay[]): { row: TechDay; place: number }[] {
+  const rank = (r: TechDay): number => (r.reported > 0 ? 2 : r.planned && r.send !== 'sent' ? 0 : 1)
+  return rows.map((row, place) => ({ row, place })).sort((a, b) => rank(a.row) - rank(b.row) || a.place - b.place)
 }
 
 /** How many routes still want sending: not sent as they are now, and the technician has not reported yet. */

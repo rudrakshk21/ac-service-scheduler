@@ -297,13 +297,14 @@
   background: var(--surface);
 }
 
+/* A whole border: a bar on one side bends with the round corners. */
 .alert {
   padding: 12px 16px;
-  border-inline-start: 4px solid var(--bad);
+  border: 1.5px solid var(--bad);
   border-radius: var(--r-s);
   background: var(--surface);
 }
-.alert-note { border-inline-start-color: var(--link); background: var(--blue-bg); }
+.alert-note { border-color: var(--link); background: var(--blue-bg); }
 
 .badge {
   display: inline-flex;

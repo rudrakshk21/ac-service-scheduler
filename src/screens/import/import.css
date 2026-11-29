@@ -39,10 +39,13 @@
 
 .steps li.done .n { background: var(--ok); border-color: var(--ok); color: #fff; }
 
-/* On a phone only the current step keeps its name, so all four fit. */
+/* On a phone only the current step keeps its name, and the others shrink to their circles. */
 @media (max-width: 520px) {
-  .steps li { padding: 0 8px; }
+  .steps { justify-content: center; }
+  .steps li { padding: 0 7px; }
+  .steps li:not([aria-current='step']) { flex: 0 0 auto; }
   .steps li:not([aria-current='step']) .lbl { display: none; }
+  .steps li[aria-current='step'] { padding-inline-end: 14px; }
 }
 
 .step-heading {

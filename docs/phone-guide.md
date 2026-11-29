@@ -83,6 +83,12 @@ dealt with) and the technicians of the next working day, with a mark for each vi
 a computer. **Set-up**, the language and **Dark mode** are at the foot of the side bar on a computer, and at the top of a
 phone. **Plan** has four tabs: **Timetable**, **Map**, **Send routes** and **Reports**.
 
+### The first day
+
+Import the technicians, then the cases: after each import the first button says what is next. If the app says the
+**base is far from your cases** (it starts in a made-up place), press **Put the base in the middle of my cases** on
+**Home** or **Plan** once; the plan is then made.
+
 ### Sending routes
 
 1. In **Plan**, choose the day. The **Map** tab shows **one technician's route at a time**: pick the technician from the

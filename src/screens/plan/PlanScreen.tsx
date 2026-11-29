@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Board } from '../../demo/Board'
 import { changeText } from '../../demo/changeText'
-import { daysWithVisits, summarise } from '../../demo/viewModel'
+import { dayLabel, daysWithVisits, summarise } from '../../demo/viewModel'
+import { dayNumber } from '../../engine/calendar'
 import { formatNumber, t, tn } from '../../i18n'
 import { useWorkspace } from '../../workspace/useWorkspace'
 import { setBase, toggleTechnician } from '../setup/setupActions'
@@ -117,6 +118,9 @@ export default function PlanScreen() {
     // Once the map's tab is there: bring it into view and put the keyboard at its start.
     setPart('day-map')
   }
+  /** The base is so far from every case that nothing fits a day: the only thing worth showing is how to put that right. */
+  const stuck = advice !== null && summary !== null && summary.scheduled === 0
+  const start = dayLabel(dayNumber(prepared.planStart))
   const left = prepared.left
   const leftOut = left.hold + left.review + left.noPlace
   const find = names.length >= SEARCH_FROM && (
@@ -152,7 +156,7 @@ export default function PlanScreen() {
       <header className="top">
         <div>
           <h1 tabIndex={-1}>{t('plan.title')}</h1>
-          {summary !== null ? (
+          {summary !== null && !stuck ? (
             <p className="lede">
               {t('plan.lede', {
                 cases: tn('plan.cases', summary.scheduled),
@@ -162,11 +166,11 @@ export default function PlanScreen() {
                 total: formatNumber(summary.techniciansTotal),
                 drive: hours(summary.travelHours),
                 onsite: hours(summary.onSiteHours),
-                start: prepared.planStart,
+                start: `${start.weekday} ${start.date}`,
               })}
             </p>
           ) : (
-            <p className="lede">{error === null ? t('plan.planning') : ''}</p>
+            summary === null && <p className="lede">{error === null ? t('plan.planning') : ''}</p>
           )}
         </div>
       </header>
@@ -196,7 +200,7 @@ export default function PlanScreen() {
         <p className="alert alert-note" role="status">{nothingPlannedHint(prepared.input)} <a href="#/setup">{t('plan.openSetup')}</a></p>
       )}
 
-      {input !== null && result !== null && day !== undefined ? (
+      {stuck ? null : input !== null && result !== null && day !== undefined ? (
         <>
           <div className="days" role="group" aria-label={t('plan.chooseDay')}>
             {days.map((d) => (

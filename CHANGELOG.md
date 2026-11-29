@@ -3,6 +3,20 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow
 [Semantic Versioning](https://semver.org). Each pull request that changes what a user sees adds a line here.
 
+## [1.7.0] - 2026-11-29
+
+### Changed
+
+The first day with the app, from walking through it with the practice files.
+
+- **A base far from every case** is now moved from *Home* with one button, and *Plan* shows only that until it is done:
+  it showed thirty empty days, and Home said "0 visits" and counted every case as not planned.
+- **After an import** the first button is the next step: *Now add your cases* (or technicians), and then *See the plan*.
+- On *Home*, the technicians **still to be sent come first**, then those whose report is awaited; their circles show
+  their number or initials (they all showed "T" for "Technician 01", "Technician 02" and so on).
+- On a phone the finished steps of an import shrink to their ticks, and the plan's first day is written as a date
+  (*Mon 30 Nov*).
+
 ## [1.6.1] - 2026-11-29
 
 ### Fixed

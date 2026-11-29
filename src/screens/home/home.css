@@ -81,7 +81,7 @@
 }
 .people li:first-child { margin-top: 8px; }
 .people li > b { grid-area: name; overflow-wrap: anywhere; }
-.av { grid-area: av; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--c); color: var(--on-work); font-weight: 700; }
+.av { grid-area: av; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--c); color: var(--on-work); font-size: 0.875rem; font-weight: 700; }
 .av-0 { --c: var(--w1); }
 .av-1 { --c: var(--w0); }
 .av-2 { --c: var(--w2); }
