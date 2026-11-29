@@ -4,7 +4,8 @@ import type { RoutePack } from '../../share/routePack'
 import type { StoredReport } from '../../workspace/reportRecords'
 import { emptyWorkspace, type Workspace } from '../../workspace/workspace'
 import type { SentRoute } from '../../workspace/sent'
-import { attention, greetingFor, isNewcomer, latestReports, routeToShow, setupSteps, technicianDay, toSend } from './homeData'
+import type { TechDay } from './homeData'
+import { attention, greetingFor, isNewcomer, latestReports, routeToShow, setupSteps, initials, peopleOrder, technicianDay, toSend } from './homeData'
 
 const TODAY = '2026-11-28'
 const kase = (caseId: string, state: StoredState = 'active'): StoredCase => ({ caseId, state, overrides: {}, firstImported: TODAY, lastImported: TODAY }) as StoredCase
@@ -55,8 +56,7 @@ describe('what needs attention', () => {
       reports: [report('1', '2026-11-27', 'done'), report('5', '2026-11-27', 'not_done')],
       imports: [{ at: '2026-10-01', fileName: 'x.csv', kind: 'cases', preview: { new: 1, updated: 0, unchanged: 0, duplicate: 0, incomplete: 0, removed: 0 } }],
     })
-    expect(attention(w, { notPlanned: 3, noPlace: 2, baseFar: true }, TODAY)).toEqual([
-      { id: 'baseFar', count: 1, tone: 'act', href: '#/plan' },
+    expect(attention(w, { notPlanned: 3, noPlace: 2, baseFar: false }, TODAY)).toEqual([
       { id: 'notPlanned', count: 3, tone: 'act', href: '#/plan', part: 'plan-left-out' },
       { id: 'review', count: 2, tone: 'act', href: '#/data' },
       { id: 'noPlace', count: 2, tone: 'act', href: '#/data' },
@@ -66,6 +66,10 @@ describe('what needs attention', () => {
       { id: 'hold', count: 1, tone: 'note', href: '#/data' },
       { id: 'techsOff', count: 1, tone: 'note', href: '#/setup', section: 'set-techs' },
     ])
+  })
+  it('offers to move a far base where it stands, and says nothing of the cases that this alone leaves out', () => {
+    const w = ws({ technicians: [tech('Asha')], cases: [kase('1')], lastBackupAt: TODAY })
+    expect(attention(w, { notPlanned: 300, noPlace: 0, baseFar: true }, TODAY)).toEqual([{ id: 'baseFar', count: 1, tone: 'act', href: null }])
   })
   it('counts only the latest report day for visits not wholly done', () => {
     const w = ws({ technicians: [tech('Asha')], cases: [kase('1', 'done')], reports: [report('9', '2026-11-20', 'not_done'), report('1', '2026-11-27', 'done')], lastBackupAt: TODAY })
@@ -147,5 +151,27 @@ describe('the route of a technician, on a device that has route files', () => {
   })
   it('is nothing without route files', () => {
     expect(routeToShow([], TODAY)).toBeNull()
+  })
+})
+
+describe('the letters in a technician’s circle', () => {
+  it.each([
+    ['Technician 01', '01'], ['Technician 123', '123'], ['Asha', 'A'], ['Asha K.', 'AK'], ['  ravi   kumar  ', 'RK'], ['Team 7 North', 'TN'], ['किरण', 'कि'], ['', ''],
+  ])('for %j are %j', (name, letters) => {
+    expect(initials(name)).toBe(letters)
+  })
+})
+
+describe('the order of the technicians on Home', () => {
+  const row = (technician: string, over: Partial<TechDay> = {}): TechDay => ({ technician, visits: [null], done: 0, reported: 0, planned: true, send: 'none', ...over })
+  it('is those still to be sent, then those whose report is awaited, then those who reported; each keeps its place in the plan', () => {
+    const rows = [
+      row('A', { send: 'sent', reported: 1 }),
+      row('B', { send: 'sent' }),
+      row('C'),
+      row('D', { send: 'changed' }),
+      row('E', { planned: false, reported: 1 }),
+    ]
+    expect(peopleOrder(rows).map((p) => [p.row.technician, p.place])).toEqual([['C', 2], ['D', 3], ['B', 1], ['A', 0], ['E', 4]])
   })
 })

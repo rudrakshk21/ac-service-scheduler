@@ -12,13 +12,14 @@ import { useWorkspace } from '../../workspace/useWorkspace'
 import { saveBackupFile } from '../files'
 import { Icon, type IconName } from '../Icon'
 import { baseAdvice, prepare } from '../plan/planData'
+import { setBase } from '../setup/setupActions'
 import { usePlan, type SwitchNote } from '../plan/usePlan'
 import { askForDay, askForDemo, askForPart, askForRoute, askForSection, askForState } from '../requests'
 import { longDate } from '../route/format'
 import { loadPacks } from '../route/packStore'
 import { useToday } from '../useToday'
 import { dayState } from './dayState'
-import { attention, greetingFor, isNewcomer, latestReports, routeToShow, setupSteps, technicianDay, toSend, type Attention, type StepId, type TechDay } from './homeData'
+import { attention, greetingFor, initials, isNewcomer, latestReports, peopleOrder, routeToShow, setupSteps, technicianDay, toSend, type Attention, type StepId, type TechDay } from './homeData'
 import './home.css'
 
 /** How many attention items, and how many technicians, are shown before the rest are asked for. */
@@ -82,6 +83,13 @@ export default function HomeScreen() {
   const items = newcomer
     ? []
     : attention(workspace, { notPlanned: result?.unscheduled.length ?? 0, noPlace: prepared.ok ? prepared.left.noPlace : 0, baseFar: advice !== null }, today)
+  const moveBase = (): void => {
+    if (advice === null) return
+    update((w) => {
+      const outcome = setBase(w, advice.lat, advice.lon)
+      return outcome.ok ? outcome.workspace : w
+    })
+  }
   /** The plan is still being worked out, so it is not yet known whether it leaves a case out: no "all is well" before that. */
   const planning = prepared.ok && error === null && (input === null || result === null)
 
@@ -155,7 +163,7 @@ export default function HomeScreen() {
         <ul className="tiles">
           <li>
             <Tile tone="blue" icon="plan" title={t('home.tile.plan')} href="#/plan" onClick={open()}
-              note={first === undefined ? (!prepared.ok ? prepared.title : waiting) : isToday ? t('home.tile.plan.today', { visits: tn('plan.visits', first.visits) }) : t('home.tile.plan.day', { visits: tn('plan.visits', first.visits), day: dayName })} />
+              note={first === undefined ? (!prepared.ok ? prepared.title : waiting) : result?.scheduled.length === 0 ? t('home.tile.plan.none') : isToday ? t('home.tile.plan.today', { visits: tn('plan.visits', first.visits) }) : t('home.tile.plan.day', { visits: tn('plan.visits', first.visits), day: dayName })} />
           </li>
           <li>
             <Tile tone="teal" icon="send" title={t('home.tile.send')} href="#/plan" onClick={open('plan-share')}
@@ -172,7 +180,7 @@ export default function HomeScreen() {
 
         {error !== null && <p className="alert" role="alert">{t('plan.error', { error })}</p>}
 
-        <AttentionBox items={items} planning={planning} onBackup={() => saveBackupFile(workspace, update)} />
+        <AttentionBox items={items} planning={planning} onBackup={() => saveBackupFile(workspace, update)} onMoveBase={moveBase} />
 
         {rows.length > 0 && first !== undefined && (
           <People rows={rows} title={isToday ? t('home.people.today') : t('home.people.day', { day: dayName })} onMore={open('plan-share')} />
@@ -203,7 +211,7 @@ function FirstSteps({ technician, children }: { technician: boolean; children: R
 }
 
 /** What exists and wants a look, the most pressing first; or that nothing does. */
-function AttentionBox({ items, planning, onBackup }: { items: Attention[]; planning: boolean; onBackup: () => void }) {
+function AttentionBox({ items, planning, onBackup, onMoveBase }: { items: Attention[]; planning: boolean; onBackup: () => void; onMoveBase: () => void }) {
   const [all, setAll] = useState(false)
   if (items.length === 0) {
     return planning ? <p className="muted">{t('plan.planning')}</p> : <p className="all-well"><Icon name="check" /> {t('home.attention.none')}</p>
@@ -213,7 +221,7 @@ function AttentionBox({ items, planning, onBackup }: { items: Attention[]; plann
     <section className="attention-box" aria-labelledby="home-attention">
       <h2 id="home-attention">{t('home.attention')}</h2>
       <ul className="attention">
-        {shown.map((item) => <AttentionRow key={item.id} item={item} onBackup={onBackup} />)}
+        {shown.map((item) => <AttentionRow key={item.id} item={item} onBackup={onBackup} onMoveBase={onMoveBase} />)}
       </ul>
       {items.length > ITEMS_SHOWN && (
         <button type="button" className="btn attention-more" aria-expanded={all} onClick={() => setAll(!all)}>
@@ -224,7 +232,7 @@ function AttentionBox({ items, planning, onBackup }: { items: Attention[]; plann
   )
 }
 
-function AttentionRow({ item, onBackup }: { item: Attention; onBackup: () => void }) {
+function AttentionRow({ item, onBackup, onMoveBase }: { item: Attention; onBackup: () => void; onMoveBase: () => void }) {
   const text = item.id === 'baseFar' ? t('home.attn.baseFar') : tn(`home.attn.${item.id}` as PluralKey, item.count)
   const body = (
     <>
@@ -236,9 +244,14 @@ function AttentionRow({ item, onBackup }: { item: Attention; onBackup: () => voi
   return (
     <li data-tone={item.tone}>
       {item.href === null ? (
+        // Dealt with here: one press, no other screen.
         <div>
           {body}
-          <button type="button" className="btn" onClick={onBackup}>{t('home.attn.saveBackup')}</button>
+          {item.id === 'baseFar' ? (
+            <button type="button" className="btn btn-primary" onClick={onMoveBase}>{t('plan.baseMiddle')}</button>
+          ) : (
+            <button type="button" className="btn" onClick={onBackup}>{t('home.attn.saveBackup')}</button>
+          )}
         </div>
       ) : (
         <a
@@ -264,9 +277,9 @@ function People({ rows, title, onMore }: { rows: TechDay[]; title: string; onMor
       <h2 id="home-people">{title}</h2>
       <p className="muted small">{t('home.people.from')}</p>
       <ul>
-        {rows.slice(0, PEOPLE_SHOWN).map((r, i) => (
+        {peopleOrder(rows).slice(0, PEOPLE_SHOWN).map(({ row: r, place }) => (
           <li key={r.technician}>
-            <span className={`av av-${i % 8}`} aria-hidden="true">{[...r.technician][0]}</span>
+            <span className={`av av-${place % 8}`} aria-hidden="true">{initials(r.technician)}</span>
             <b>{r.technician}</b>
             {/* The line beside it says the same in words. */}
             <span className="dots" aria-hidden="true">{r.visits.slice(0, 10).map((v, n) => <i key={n} className={v ?? 'open'} />)}</span>

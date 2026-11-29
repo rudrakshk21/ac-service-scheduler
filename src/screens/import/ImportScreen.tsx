@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { formatNumber, t } from '../../i18n'
 import { useWorkspace } from '../../workspace/useWorkspace'
+import { setupSteps } from '../home/homeData'
 import { CheckStep } from './CheckStep'
 import { ColumnsStep } from './ColumnsStep'
 import { FileStep } from './FileStep'
@@ -36,6 +37,9 @@ export default function ImportScreen() {
       ? { ok: false, reason: t('import.chooseFirst') }
       : canContinue(flow.step === 'done' ? 'check' : flow.step, { kind: flow.kind, profile: flow.profile, table: flow.table, site: workspace.site, leaveInReview: flow.leaveInReview })
 
+  /** What a new centre needs next: its technicians, its cases, and then the plan. */
+  const next = setupSteps(workspace).find((s) => s.current)?.id ?? 'plan'
+
   return (
     <section className="screen">
       <h1 className="screen-title" tabIndex={-1}>{t('import.title')}</h1>
@@ -63,8 +67,13 @@ export default function ImportScreen() {
             <h2 className="step-heading" tabIndex={-1} data-step-heading>{t('import.imported')}</h2>
             {doneLines.map((l) => <p key={l}>{l}</p>)}
             <div className="row">
-              <a className="btn btn-primary" href="#/data">{t('import.seeData')}</a>
-              <button type="button" className="btn" onClick={() => dispatch({ type: 'reset' })}>{t('import.another')}</button>
+              {next === 'plan' ? (
+                <a className="btn btn-primary" href="#/plan">{t('import.next.plan')}</a>
+              ) : (
+                <button type="button" className="btn btn-primary" onClick={() => dispatch({ type: 'reset' })}>{t(`import.next.${next}`)}</button>
+              )}
+              <a className="btn" href="#/data">{t('import.seeData')}</a>
+              {next === 'plan' && <button type="button" className="btn" onClick={() => dispatch({ type: 'reset' })}>{t('import.another')}</button>}
             </div>
           </div>
         )}
