@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { t, tn } from '../i18n'
-import { localToday } from '../share/dates'
 import { backupDue } from '../workspace/backup'
 import { useWorkspace } from '../workspace/useWorkspace'
 import { saveBackupFile } from './files'
+import { useToday } from './useToday'
 
 /** A quiet reminder when the data has gone two weeks without a backup. It comes back the next time the app is opened. */
 export function BackupNotice() {
   const { workspace, update } = useWorkspace()
-  const [today] = useState(() => localToday())
+  const today = useToday()
   const [hidden, setHidden] = useState(false)
   const { due, days } = backupDue(workspace, today)
   if (!due || hidden) return null

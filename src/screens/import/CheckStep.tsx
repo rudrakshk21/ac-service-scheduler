@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { formatNumber, t, tn, type MessageKey, type PluralKey } from '../../i18n'
 import type { Imported } from '../../intake/map/apply'
-import { localToday } from '../../share/dates'
 import { IntakeCancelled, startApply } from '../../worker/intakeClient'
 import { applyImport, previewImport } from '../../workspace/actions'
 import { useWorkspace } from '../../workspace/useWorkspace'
 import { askToKeepData } from '../files'
 import { labelOf } from './importFlow'
 import type { StepProps } from './StepProps'
+import { useToday } from '../useToday'
 
 interface CheckProps extends StepProps {
   onDone: (lines: string[]) => void
@@ -22,7 +22,7 @@ interface Applied {
 
 export function CheckStep({ flow, dispatch, onDone }: CheckProps) {
   const { workspace, update } = useWorkspace()
-  const [today] = useState(() => localToday())
+  const today = useToday()
   const { table, profile, kind } = flow
   const site = workspace.site
   // The mapping is applied to every row in a worker (SEC-4), so a large file never freezes the screen.

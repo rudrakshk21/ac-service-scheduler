@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { t, tn } from '../../i18n'
-import { localToday } from '../../share/dates'
 import type { Visit } from '../../share/report'
 import { PackError, parsePack, staleness, type RoutePack } from '../../share/routePack'
 import { memoryStore, openIndexedStore, type KeyValueStore } from '../../workspace/db'
@@ -12,6 +11,7 @@ import { PackMap } from './PackMap'
 import { draftVisits, dropDraft, forgetVisit, loadDrafts, markSent, reportVisit, saveDrafts, sentAt, type Draft } from './reportStore'
 import { RouteList } from './RouteList'
 import { SendReport } from './SendReport'
+import { useToday } from '../useToday'
 import './route.css'
 
 const keyOf = (p: Pick<RoutePack, 'technician' | 'date'>): string => `${p.technician}|${p.date}`
@@ -30,7 +30,7 @@ export default function RouteScreen() {
   useEffect(forgetAskedRoute, [])
   const [error, setError] = useState<string | null>(null)
   const [removing, setRemoving] = useState<string | null>(null)
-  const [today] = useState(() => localToday())
+  const today = useToday()
 
   useEffect(() => {
     let live = true

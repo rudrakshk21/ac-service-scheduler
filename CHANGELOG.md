@@ -3,6 +3,14 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow
 [Semantic Versioning](https://semver.org). Each pull request that changes what a user sees adds a line here.
 
+## [1.5.2] - 2026-11-28
+
+### Fixed
+
+- **An app left open notices a new day** (since 1.0.0). A phone picked up the next morning, or a computer left open
+  overnight, still showed and planned from yesterday, and a technician's route from yesterday had no warning, until the
+  screen was left and opened again. The date is now looked at when the app comes back into view, and every minute.
+
 ## [1.5.1] - 2026-11-28
 
 ### Fixed

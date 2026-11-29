@@ -4,7 +4,6 @@ import { formatNumber, localeCode, t, tn, type PluralKey } from '../../i18n'
 import { intlLocale } from '../../i18n/locales'
 import { starterSite } from '../../intake/site/starter'
 import type { PlanInput, PlanResult } from '../../engine'
-import { localToday } from '../../share/dates'
 import type { RoutePack } from '../../share/routePack'
 import { openIndexedStore } from '../../workspace/db'
 import { useWorkspace } from '../../workspace/useWorkspace'
@@ -17,6 +16,7 @@ import { askForDay, askForDemo, askForPart, askForRoute, askForState } from '../
 import { longDate } from '../route/format'
 import { loadPacks } from '../route/packStore'
 import { attention, isNewcomer, latestReports, routeToShow, setupSteps, splitLanes, type Attention } from './homeData'
+import { useToday } from '../useToday'
 import './home.css'
 
 const oneDecimal = (n: number): string => formatNumber(n, { maximumFractionDigits: 1 })
@@ -39,7 +39,7 @@ function useDevicePacks(): RoutePack[] {
  */
 export default function HomeScreen() {
   const { workspace, update } = useWorkspace()
-  const [today] = useState(() => localToday())
+  const today = useToday()
   const newcomer = isNewcomer(workspace)
   const prepared = useMemo(() => prepare(workspace, today), [workspace, today])
   const noteRef = useRef<SwitchNote | null>(null)
