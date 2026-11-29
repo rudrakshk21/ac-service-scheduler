@@ -1,11 +1,24 @@
-.setup-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 4px; }
+/* The list of sections: a row that stays at the top of a phone, a column beside the section on a wide screen. */
+.setup-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+.setup-nav { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; margin-inline: -16px; padding: 8px 16px; overflow-x: auto; background: var(--paper); }
 .setup-nav button {
+  flex: 0 0 auto;
   min-height: 48px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-s);
   background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
   cursor: pointer;
+}
+.setup-nav button:hover { border-color: var(--accent); }
+.setup-nav button[aria-current] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.setup-panel { min-width: 0; }
+@media (min-width: 900px) {
+  .setup-layout { grid-template-columns: 13rem minmax(0, 1fr); gap: 20px; }
+  .setup-nav { top: 16px; flex-direction: column; margin: 0; padding: 0; overflow: visible; background: transparent; }
+  .setup-nav button { text-align: start; }
 }
 
 .grid2 { display: grid; gap: 12px; grid-template-columns: 1fr; }

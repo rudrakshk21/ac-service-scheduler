@@ -7,7 +7,7 @@ import { useWorkspace } from '../../workspace/useWorkspace'
 import { setBase, toggleTechnician } from '../setup/setupActions'
 import { baseAdvice, nothingPlannedHint, prepare, sizeNotice, TESTED_SIZE } from './planData'
 import { DayMap } from './DayMap'
-import { askedDay, askedDemo, askedPart, forgetAskedDay, forgetAskedDemo, forgetAskedPart } from '../requests'
+import { askedDay, askedDemo, askedPart, askForSection, forgetAskedDay, forgetAskedDemo, forgetAskedPart } from '../requests'
 import { findTechnicians, SEARCH_FROM } from './find'
 import { goToPart, PANEL_ID, tabId, tabOfPart, type PlanTab } from './planParts'
 import { PlanTabs } from './PlanTabs'
@@ -81,7 +81,7 @@ export default function PlanScreen() {
           <h2>{prepared.title}</h2>
           <p>{prepared.text}</p>
           <div className="row" style={{ marginTop: 16 }}>
-            <a className="btn btn-primary" href={prepared.action.href}>{prepared.action.label}</a>
+            <a className="btn btn-primary" href={prepared.action.href} onClick={() => { if (prepared.action.section !== undefined) askForSection(prepared.action.section) }}>{prepared.action.label}</a>
             <a className="btn" href="#/route">{t('plan.routeFile')}</a>
             <button type="button" className="btn" onClick={() => setDemo(true)}>{t('plan.seeDemo')}</button>
           </div>

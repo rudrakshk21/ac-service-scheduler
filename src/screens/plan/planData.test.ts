@@ -53,7 +53,7 @@ describe('prepare: when it cannot plan yet', () => {
   })
   it('asks to switch a technician on when all are off', () => {
     const w = { ...ready(), technicians: ready().technicians.map((t) => ({ ...t, active: false })) }
-    expect(prepare(w, TODAY)).toMatchObject({ ok: false, title: 'Switch a technician on', action: { href: '#/setup' } })
+    expect(prepare(w, TODAY)).toMatchObject({ ok: false, title: 'Switch a technician on', action: { href: '#/setup', section: 'set-techs' } })
   })
   it('says so when the ready cases have no known place or work type', () => {
     const w = { ...ready(), cases: [stored('1', { place: undefined }), stored('2', { workTypeName: 'Plumbing' })] }
