@@ -143,6 +143,11 @@ seconds. It has not been timed on a phone, so use a computer for the planning of
 When a new version of the app is published, a banner says *A new version of the app is ready* with a **Reload**
 button. The page never reloads by itself, so an import in progress is not lost. Press **Reload** when it suits you.
 
+**The icon of an installed app** (on the home screen and while the app starts) changes separately. After an update with a
+new logo, Chrome may offer **Review app update** in its menu; accept it. To get it at once, uninstall the app and
+install it again. Save a backup first (*Set-up*, *Files and data*) and send any report you have not sent, and do not
+tick an offer to clear the site's data.
+
 ### Your data and backups
 
 Your cases, technicians and settings live only in the browser you used. A browser can clear its stored data when the
@@ -200,7 +205,11 @@ and with the server stopped.
 
 The 1.6.0 look (four big buttons, tabs, light and dark) was checked in Chrome-based browsers at phone and wide widths,
 light and dark, in English, Hindi and the long-text and right-to-left test languages, with an accessibility audit of
-every screen, tab and section, printing to PDF, and with the server stopped. It has not yet been tried on a real phone.
+every screen, tab and section, printing to PDF, and with the server stopped.
+
+Tried on a real phone with a laptop for the coordinator (version 1.7.0, 2026-11-29), following the same kind of steps as
+below with the new screens: the tester reported that everything worked smoothly. The installed app's icon and start
+screen still showed the old logo, which 1.7.1 puts right.
 
 Tried on a real phone with a Windows laptop for the coordinator (version 1.5.2, 2026-11-29): a route file sent from the
 laptop and opened on the phone, its card on the home screen, *Open in maps*, opening with no connection, reporting

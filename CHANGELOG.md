@@ -3,6 +3,15 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow
 [Semantic Versioning](https://semver.org). Each pull request that changes what a user sees adds a line here.
 
+## [1.7.1] - 2026-11-29
+
+### Fixed
+
+- **An installed app gets the new logo** (broken since 1.5.3). The icon files kept their names when the logo changed,
+  and Chrome 144 and later do not fetch an installed app's icon again while its address is unchanged, so the phone's home
+  screen and start screen showed the old logo. Each icon file is now named after its picture, and a test fails if a
+  redrawn icon keeps its name.
+
 ## [1.7.0] - 2026-11-29
 
 ### Changed

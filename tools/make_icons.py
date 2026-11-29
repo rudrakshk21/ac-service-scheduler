@@ -1,9 +1,12 @@
 """Draws the app icons (a route from the centre to a snowflake on a dark square, as in public/favicon.svg).
 
-Run once, from the project folder:  py tools/make_icons.py
-The PNG files it writes into public/icons/ are committed; nothing runs at build time.
-Needs Pillow (pip install pillow).
+Run after changing the drawing, from the project folder:  py tools/make_icons.py
+The PNG files it writes into public/icons/ are committed, with their addresses in the manifest and index.html; nothing
+runs at build time. Needs Pillow (pip install pillow).
 """
+import re
+from hashlib import sha256
+from io import BytesIO
 from math import cos, pi, sin
 from pathlib import Path
 
@@ -80,17 +83,37 @@ def draw(size: int, rounded: bool, content_scale: float) -> Image.Image:
     return img.resize((size, size), Image.LANCZOS).quantize(colors=256, method=Image.Quantize.FASTOCTREE)
 
 
+def save(picture: Image.Image, stem: str, root: Path) -> None:
+    """Writes a picture under a name that holds its fingerprint, and writes that address where it is used.
+
+    Chrome 144 and later take an installed app's icon as unchanged while its address is unchanged, and do not fetch the
+    picture again. With the fingerprint in the name, a redrawn icon always has a new address (vite-plugins/icons.test.ts
+    fails otherwise).
+    """
+    buffer = BytesIO()
+    picture.save(buffer, "PNG", optimize=True)
+    data = buffer.getvalue()
+    name = f"{stem}.{sha256(data).hexdigest()[:8]}.png"
+    out = root / "public" / "icons"
+    for old in out.glob(f"{stem}*.png"):
+        old.unlink()
+    (out / name).write_bytes(data)
+    address = re.compile(rf"/icons/{re.escape(stem)}(\.[0-9a-f]{{8}})?\.png".encode())
+    for page in (root / "public" / "manifest.webmanifest", root / "index.html"):
+        # Bytes in and out, so that the file keeps its line endings.
+        page.write_bytes(address.sub(f"/icons/{name}".encode(), page.read_bytes()))
+    print(name, len(data), "bytes")
+
+
 def main() -> None:
-    out = Path(__file__).resolve().parent.parent / "public" / "icons"
-    out.mkdir(parents=True, exist_ok=True)
-    draw(192, rounded=True, content_scale=1.0).save(out / "icon-192.png", optimize=True)
-    draw(512, rounded=True, content_scale=1.0).save(out / "icon-512.png", optimize=True)
+    root = Path(__file__).resolve().parent.parent
+    (root / "public" / "icons").mkdir(parents=True, exist_ok=True)
+    save(draw(192, rounded=True, content_scale=1.0), "icon-192", root)
+    save(draw(512, rounded=True, content_scale=1.0), "icon-512", root)
     # Maskable: the system crops it to a circle or squircle, so keep the drawing inside the central 80 %.
-    draw(512, rounded=False, content_scale=0.8).save(out / "maskable-512.png", optimize=True)
+    save(draw(512, rounded=False, content_scale=0.8), "maskable-512", root)
     # iOS rounds the corners itself.
-    draw(180, rounded=False, content_scale=1.0).save(out / "apple-touch-icon.png", optimize=True)
-    for f in sorted(out.iterdir()):
-        print(f.name, f.stat().st_size, "bytes")
+    save(draw(180, rounded=False, content_scale=1.0), "apple-touch-icon", root)
 
 
 if __name__ == "__main__":
