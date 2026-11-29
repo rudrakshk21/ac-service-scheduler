@@ -111,10 +111,12 @@ describe('each technician’s day', () => {
     expect(rows[0]).toMatchObject({ visits: [null, null, null, 'done'], done: 1, reported: 1 })
     expect(rows[2]).toEqual({ technician: 'Chitra', visits: ['partly'], done: 0, reported: 1, planned: false, send: 'none' })
   })
-  it('counts a planned visit as reported whoever reported it, once', () => {
-    const reports = [{ ...report('4', TODAY, 'done'), technician: 'Asha' }]
+  it('counts a report for the technician who made it, wherever the plan puts the case now', () => {
+    // A case reported not done stays in the plan, and a new plan may give it to someone else for the same day.
+    const reports = [{ ...report('4', TODAY, 'not_done'), technician: 'Asha' }]
     const rows = technicianDay(planned, reports, [], TODAY)
-    expect(rows.map((r) => [r.technician, r.visits])).toEqual([['Asha', [null, null, null]], ['Bo', ['done']]])
+    expect(rows.map((r) => [r.technician, r.visits, r.reported])).toEqual([['Asha', [null, null, null, 'not_done'], 1], ['Bo', [null], 0]])
+    expect(toSend(rows)).toBe(1)
   })
   it('says whether the route was sent as it is, or has changed since', () => {
     const sent = [sentRoute('Asha', ['1', '2', '3']), sentRoute('Bo', ['7'])]

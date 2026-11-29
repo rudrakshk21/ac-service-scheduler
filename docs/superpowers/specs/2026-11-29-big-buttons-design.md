@@ -68,8 +68,8 @@ subject; the app looks like the picture the owner chose.
 
 - The picture's "Dark mode" button is under Set-up at the foot of the side bar, with the language below it.
 - *Share route pack* is **Send route** (primary while still to send, then **Send again**).
-- A planned visit counts as reported whoever reported it; a reported visit that has left the plan (marked done) still
-  counts for the technician who reported it.
+- A report counts for the technician who made it, wherever the plan puts the case afterwards. (1.6.0 counted a planned
+  visit as reported whoever reported it, which showed the wrong technician after a new plan; fixed in 1.6.1.)
 - **Checks.** Accessibility audit with no findings, no sideways scroll and no control under 44 px in 117 screen states
   (light and dark; 1280, 800, 360 and 320 px; English, Hindi, the long-text and right-to-left test languages; with data
   and empty); the flows above in the built app, the route sheet on one printed page, offline after one visit, Home with

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { t } from '../../i18n'
-import { askedSection, forgetAskedSection } from '../requests'
+import { askedSection, forgetAskedSection, watchSection } from '../requests'
 import { LevelsSection, SkillsSection, WorkTypesSection } from './CatalogueSection'
 import { DataSection } from './DataSection'
 import { HolidaysSection } from './HolidaysSection'
@@ -27,6 +27,16 @@ const SECTIONS: Record<SetupSection, () => React.JSX.Element> = {
 export default function SetupScreen() {
   const [chosen, setChosen] = useState<SetupSection>(() => askedSection() ?? 'set-site')
   useEffect(forgetAskedSection, [])
+  // Asked for while this screen is open, by the notice about what the retention period removed.
+  useEffect(
+    () =>
+      watchSection(() => {
+        const asked = askedSection()
+        if (asked !== null) setChosen(asked)
+        forgetAskedSection()
+      }),
+    [],
+  )
   const list = useRef<HTMLElement>(null)
   // A section asked for from elsewhere may be out of sight in the phone's row: bring its button in.
   useEffect(() => {

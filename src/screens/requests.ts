@@ -15,8 +15,17 @@ let route: string | null = null
 let part: PlanPart | null = null
 let section: SetupSection | null = null
 
+const sectionListeners = new Set<() => void>()
 export const askForSection = (s: SetupSection): void => {
   section = s
+  sectionListeners.forEach((listener) => listener())
+}
+/** For the Set-up screen while it is open: a link pressed on it changes no address, so nothing else would tell it. */
+export const watchSection = (listener: () => void): (() => void) => {
+  sectionListeners.add(listener)
+  return () => {
+    sectionListeners.delete(listener)
+  }
 }
 export const askedSection = (): SetupSection | null => section
 export const forgetAskedSection = (): void => {
